@@ -1,9 +1,9 @@
 % !TeX program = xelatex
-% Conceptual analysis with editable TikZ figures and a recording example.
+% Formal conceptual analysis. Figures are editable TikZ; no concrete examples.
 % Source baseline: AP2 documentation v0.2, repository commit 019561a.
 \documentclass[UTF8,fontset=fandol,a4paper,zihao=-4]{ctexart}
 \usepackage[left=18mm,right=18mm,top=19mm,bottom=18mm,headheight=13pt,headsep=6mm]{geometry}
-\usepackage{amsmath,amssymb,graphicx,xcolor,tikz,caption,array,booktabs,fancyhdr,multicol}
+\usepackage{amsmath,amssymb,graphicx,xcolor,tikz,caption,array,booktabs,fancyhdr}
 \usetikzlibrary{arrows.meta,positioning,calc,backgrounds,fit}
 \usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal]{hyperref}
 \definecolor{ink}{HTML}{19324A}
@@ -17,7 +17,7 @@
 \definecolor{riskwash}{HTML}{FCF2EA}
 \definecolor{graywash}{HTML}{F5F6F7}
 \hypersetup{pdftitle={AP2 框架及相关衍生问题研究},
- pdfauthor={San Zhang},
+ pdfauthor={Anonymous Authors},
  pdfsubject={基于 node 与 transpath 的分层安全分析}}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt}
@@ -35,47 +35,17 @@
 \renewcommand{\footrulewidth}{0pt}
 \captionsetup{font=small,labelfont=bf,labelsep=quad,skip=5pt,
  justification=raggedright,singlelinecheck=false,hypcap=false}
-\newcommand{\ContentsEntry}[3]{%
-  \def\tocid{#2}\def\tocbreakid{08}%
-  \ifx\tocid\tocbreakid\columnbreak\fi
-  \ifnum#1=0\relax
-    \vspace{5pt}{\fontsize{10.2}{13.4}\selectfont\noindent
-    \hyperlink{section#2}{\makebox[.9cm][l]{\color{teal}\bfseries #2}%
-    \parbox[t]{\dimexpr\linewidth-1.5cm\relax}{\bfseries #3}}%
-    \hfill\hyperlink{section#2}{\pageref*{toc:#2}}\par}\vspace{3pt}%
-  \else
-    {\fontsize{9.4}{12.4}\selectfont\noindent\hspace*{.2cm}%
-    \hyperlink{section#2}{\makebox[1.05cm][l]{\color{muted}#2}%
-    \parbox[t]{\dimexpr\linewidth-1.85cm\relax}{#3}}%
-    \hfill\hyperlink{section#2}{\pageref*{toc:#2}}\par}\vspace{3pt}%
-  \fi}
-\newcommand{\RegisterHeading}[3]{%
-  \pdfbookmark[#1]{#2 #3}{section#2}%
-  \hypertarget{section#2}{}\phantomsection\label{toc:#2}%
-  \addtocontents{toc}{\protect\ContentsEntry{#1}{#2}{#3}}}
-\newcommand{\ChapterStart}[2]{\RegisterHeading{0}{#1}{#2}}
-\newcommand{\HeadingText}[3]{%
+\newcommand{\PageTitle}[3]{%
+  \pdfbookmark[0]{#1 #2}{section#1}%
   {\color{teal}\fontsize{12}{15}\selectfont\bfseries #1\quad #2\par}
   \vspace{2pt}{\fontsize{22}{28}\selectfont\bfseries #3\par}\vspace{7pt}}
-\newcommand{\PageTitle}[4]{\RegisterHeading{#1}{#2}{#3}\HeadingText{#2}{#3}{#4}}
-\newcommand{\ContinuePage}[3]{\HeadingText{#1}{#2}{#3}}
 \newcommand{\Topic}[2]{\vspace{4pt}{\color{teal}\bfseries #1}\quad #2\par}
 \newcommand{\Note}[1]{{\fontsize{9}{13.1}\selectfont\color{muted}#1\par}}
-\newcommand{\Source}[1]{\vspace{4pt}\Note{依据与研究参照：#1。完整来源见文末。}}
+\newcommand{\Source}[1]{\vspace{4pt}\Note{依据：#1。参考文献见第 9 页。}}
 \newcommand{\Code}[1]{\texttt{#1}}
 \newcommand{\FigureCaption}[2]{\captionof{figure}{#2}\label{#1}}
 \newcommand{\DocRef}[1]{\textsuperscript{\color{teal}[#1]}}
 \newcommand{\Link}[2]{\href{#1}{#2}}
-\newcommand{\ReviewBlock}[4]{%
-  \vspace{4pt}{\bfseries\color{teal}#1\par}\vspace{1pt}%
-  {\fontsize{10.2}{14.8}\selectfont\setlength{\parskip}{1.5pt}
-  \textbf{已有基础}\quad #2\par
-  \textbf{AP2 适配}\quad #3\par
-  \textbf{适用限制}\quad #4\par}}
-\newcommand{\PaperRef}[4]{%
-  \par\vspace{5.5pt}\noindent\hangindent=1.18cm\hangafter=1
-  \makebox[1.18cm][l]{\textcolor{teal}{\textbf{[#1]}}}#2.
-  \Link{#4}{#3}\par}
 \tikzset{
   every node/.style={font=\sffamily\fontsize{9.7}{12.5}\selectfont,text=ink,align=center},
   box/.style={draw=line,fill=wash,rounded corners=2pt,line width=.7pt,
@@ -95,1348 +65,445 @@
   pair/.style={{Stealth[length=1.8mm,width=1.2mm]}-{Stealth[length=1.8mm,width=1.2mm]},draw=blue,line width=.8pt}
 }
 \begin{document}
-\pdfbookmark[0]{目录}{contents}
+\pdfbookmark[0]{01 总体框架}{section01}
 \thispagestyle{plain}
 \begin{center}
   {\fontsize{23}{30}\selectfont\bfseries AP2 框架及相关衍生问题研究\par}
   \vspace{5pt}
   {\fontsize{12}{16}\selectfont\color{teal}基于 node 与 transpath 的分层安全分析\par}
   \vspace{8pt}
-  {\fontsize{9.4}{12}\selectfont San Zhang\par}
+  {\fontsize{9.4}{12}\selectfont Anonymous Authors\par}
   \vspace{3pt}{\fontsize{9.4}{12}\selectfont 2026年10月 -- 2027年2月\par}
 \end{center}
 \vspace{4pt}
-{\color{teal}\fontsize{16}{20}\selectfont\bfseries 目录\par}
-\Note{点击标题或页码可跳转；跨页小节合并为同一目录条目。}
-\vspace{5pt}
-{\setlength{\parskip}{0pt}\setlength{\columnsep}{10mm}
-\begin{multicols*}{2}
-\makeatletter\@starttoc{toc}\makeatother
-\end{multicols*}}
-
-\clearpage
-\ChapterStart{01}{术语与缩写}
-\PageTitle{1}{01.1}{角色与常用术语}{角色与技术术语}
-全文按下表使用统一中文名称、英文名称及缩写。\textbf{同一缩写只表示一个角色、交互组或事件；同一对象不再另设近义缩写。}角色简称沿用 AP2；TS 按可信平台建模，Adv、Network 与事件简称为本文约定。
-
-\Topic{角色与系统对象}{}
-\par\begingroup
-\fontsize{9.0}{12.1}\selectfont
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{3.15cm}>{\raggedright\arraybackslash}p{6.3cm}>{\raggedright\arraybackslash}p{4.9cm}@{}}
-\toprule
-\textbf{缩写} & \textbf{中文名称} & \textbf{英文名称} & \textbf{本文含义}\\
-\midrule
-U & 用户 & User & 提出任务并确认授权\\
-TS & 可信平台 & Trusted Surface & 用户确认及授权、凭据转交\\
-LLM & 基础大模型 & Large Language Model & 模型能力与供给依赖\\
-AP & 智能体提供方 & Agent Provider & 提供、部署智能体\\
-SA & 购物智能体 & Shopping Agent & 执行购物与支付任务\\
-M & 商户 & Merchant & 提供商品和结账对象\\
-CP & 凭据提供方 & Credential Provider & 核验授权并提供支付凭据\\
-MPP & 商户支付处理方 & Merchant Payment Processor & 核验并处理商户支付\\
-Network & 支付网络 / 发卡侧 & Payment Network / Issuer Side & 按支付轨道参与处理\\
-Adv & 敌手 & Adversary & 能力与作用对象按场景指定\\
-\bottomrule
-\end{tabular}
-\par\endgroup
-
-\Topic{协议与技术术语}{}
-\par\begingroup
-\fontsize{9.0}{12.1}\selectfont
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{3.15cm}>{\raggedright\arraybackslash}p{6.3cm}>{\raggedright\arraybackslash}p{4.9cm}@{}}
-\toprule
-\textbf{缩写} & \textbf{中文名称} & \textbf{英文名称} & \textbf{本文用法}\\
-\midrule
-AP2 & 智能体支付协议 & Agentic Payment Protocol & 本稿固定 v0.2 规范标题\\
-TLS & 传输层安全协议 & Transport Layer Security & 通道保护\\
-JWT & JSON Web 令牌 & JSON Web Token & 签署数据的表示格式\\
-SD-JWT & 选择性披露 JWT & Selective Disclosure for JSON Web Tokens & 按需披露已签署字段\\
-MCP & 模型上下文协议 & Model Context Protocol & 工具与服务的连接协议\\
-HP & 用户在场 & Human Present & 用户直接确认具体交易\\
-HNP & 用户不在场 & Human Not Present & 智能体在已有授权内执行\\
-\bottomrule
-\end{tabular}
-\par\endgroup
-
-\Topic{基础概念}{节点（node）指处理或保存信息的主体；有向传输路径（transpath）指指定发送方、接收方、消息类型及通道的关系；事件（event）是具体处理，业务（business）由相关事件组成。这些概念直接使用中英文名称，不另造字母简称。}
-\Note{AP2 全称按本项目固定 v0.2 规范标题记为 Agentic Payment Protocol；引用论文题名保留原文。本文将确认界面和转交接口统一建模为可信平台 TS，相关权限、密钥与日志归入同一对象。}
-\Source{AP2 角色与授权 [P1, P2]；标准名称 [S1–S3, S5]；补充对象按本文部署范围定义}
-\clearpage
-\PageTitle{1}{01.2}{交互与协议材料}{交互组与协议材料}
-图~\ref{fig:scope} 的双向连接用\textbf{交互组简称}表示。一个交互组可包含不同消息；图~\ref{fig:business-events} 和分析树中的\textbf{具体事件}使用完整缩写，例如 CO-Query 与 CO-Rct，不再都简写为 CO。
-
-\par\begingroup
-\fontsize{8.8}{11.9}\selectfont
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.12}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{6.0cm}>{\raggedright\arraybackslash}p{4.25cm}@{}}
-\toprule
-\textbf{交互组} & \textbf{统一中文名称} & \textbf{英文名称} & \textbf{参与关系}\\
-\midrule
-AS & AP 签署 & Authorization Signing & TS$\leftrightarrow$AP\\
-CO & 结账交互 & Checkout Interaction & SA$\leftrightarrow$M\\
-PAC & 支付授权与凭据 & Payment Authorization and Credentials & SA$\leftrightarrow$CP\\
-CX & 网络凭据交互 & Credential Exchange & CP$\leftrightarrow$Network\\
-PX & 凭据转交 & Proxy Exchange & SA$\leftrightarrow$TS\\
-PB & 支付后台交互 & Payment Backend Interaction & TS$\leftrightarrow$CP\\
-PSR & 支付提交与回执 & Payment Submission and Receipt & M$\leftrightarrow$MPP\\
-PP & 支付处理 & Payment Processing & MPP$\leftrightarrow$Network\\
-\bottomrule
-\end{tabular}
-\par\endgroup
-
-\Topic{授权与支付材料}{以下是材料名称，保留标准英文，不借用事件缩写。例如 MR 只表示“授权返回”事件，PR 只表示“支付回执分发”事件。}
-\par\begingroup
-\fontsize{8.8}{11.9}\selectfont
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.09}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.25cm}>{\raggedright\arraybackslash}p{6.15cm}>{\raggedright\arraybackslash}p{6.9cm}@{}}
-\toprule
-\textbf{统一中文名称} & \textbf{标准英文名称} & \textbf{含义}\\
-\midrule
-授权凭证 & Mandate & 记录授权范围并可核验的协议材料\\
-结账授权凭证 & Checkout Mandate & 证明购买哪些商品或服务的权限\\
-支付授权凭证 & Payment Mandate & 证明为具体结账付款的权限\\
-开放授权凭证 & Open Mandate & 尚待绑定具体交易，限定后续选择范围\\
-关闭授权凭证 & Closed Mandate & 已绑定具体交易并包含所需字段\\
-结账对象 & Checkout JWT（文中写作 \mbox{CheckoutJWT}） & 商户签署的具体结账内容\\
-支付凭据 & Payment Credential & 供支付使用的受限材料；可采用 payment token\\
-授权回执 & Mandate Receipt & 核验者签署的授权处理结果\\
-结账回执 & Checkout Receipt & 商户签署的结账授权处理结果\\
-支付回执 & Payment Receipt & 支付授权处理结果的签署记录\\
-\bottomrule
-\end{tabular}
-\par\endgroup
-
-\Topic{分支标识}{示例一 R1+C1：R1 为 TS 返回分支（TS Return Branch），C1 为凭据转交分支（Credential Relay Branch）。示例二 R2+C2：R2 为 AP 返回分支（AP Return Branch），C2 为凭据直接交换分支（Direct Credential Exchange Branch）。这是本文展示约定，AP2 不强制将返回方与接入路径绑定。}
-\Note{“授权”表示授予或核准行为时用 authorization / authorize；表示签署的协议材料时统一称“授权凭证（Mandate）”。支付凭据与授权凭证分别命名；token 只是支付凭据的一种实现形态。}
-
-\clearpage
-\PageTitle{1}{01.3}{事件名称与缩写}{业务事件名称与缩写}
-以交互组名作为前缀，并用后缀区分消息用途：Req 为 Request（请求），Res 为 Response（响应），Sub 为 Submission（提交）；Query、Offer、Obj、Rct 分别表示查询、报价、对象、回执。\textbf{完整写法才是事件缩写。}
-\par\Topic{任务委托与授权}{}
-\par\begingroup
-\fontsize{8.9}{12.0}\selectfont
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.13}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{7.0cm}>{\raggedright\arraybackslash}p{2.95cm}@{}}
-\toprule
-\textbf{事件缩写} & \textbf{统一中文名称} & \textbf{英文名称} & \textbf{方向 / 位置}\\
-\midrule
-TR & 任务要求 & Task Request & U$\to$SA\\
-AR & 授权请求 & Authorization Request & SA$\to$TS\\
-AD & 授权展示 & Authorization Display & TS$\to$U\\
-UC & 确认反馈 & User Confirmation & U$\to$TS\\
-AS-Req & 签署请求 & Authorization Signing Request & TS$\to$AP\\
-AS-Res & 签署响应 & Authorization Signing Response & AP$\to$TS\\
-MR & 授权返回 & Mandate Return & TS/AP$\to$SA\\
-\bottomrule
-\end{tabular}
-\par\endgroup
-\par\Topic{商品/服务选择与结账}{}
-\par\begingroup
-\fontsize{8.9}{12.0}\selectfont
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.13}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{7.0cm}>{\raggedright\arraybackslash}p{2.95cm}@{}}
-\toprule
-\textbf{事件缩写} & \textbf{统一中文名称} & \textbf{英文名称} & \textbf{方向 / 位置}\\
-\midrule
-CO-Query & 购物查询 & Shopping Query & SA$\to$M\\
-CO-Offer & 商品与报价返回 & Product and Offer Response & M$\to$SA\\
-CO-Req & 结账请求 & Checkout Request & SA$\to$M\\
-CO-Obj & 结账对象返回 & Checkout Object Response & M$\to$SA\\
-CM & 关闭授权生成 & Closed Mandate Construction & SA 内部\\
-\bottomrule
-\end{tabular}
-\par\endgroup
-\par\Topic{支付凭据获取：C1 平台转交}{}
-\par\begingroup
-\fontsize{8.9}{12.0}\selectfont
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.13}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{7.0cm}>{\raggedright\arraybackslash}p{2.95cm}@{}}
-\toprule
-\textbf{事件缩写} & \textbf{统一中文名称} & \textbf{英文名称} & \textbf{方向 / 位置}\\
-\midrule
-PX-Sub & 授权转交 & Authorization Relay & SA$\to$TS\\
-PB-Sub & 后台授权转交 & Backend Authorization Relay & TS$\to$CP\\
-PB-Res & 后台凭据响应 & Backend Credential Response & CP$\to$TS\\
-PX-Res & 凭据转交返回 & Credential Relay Response & TS$\to$SA\\
-\bottomrule
-\end{tabular}
-\par\endgroup
-\Note{响应事件也处理失败或无法核验的结果，不只表示成功返回凭据。CM 是 SA 内部的关闭授权生成；MS、APD 等单向准备事件与其他补充事件统一列在下一页。}
-\Source{AP2 流程及处理要求 [P1, P2, P4]；事件全称与缩写为本文统一命名，不是协议新增字段}
-\clearpage
-\ContinuePage{01.3}{事件名称与缩写}{支付与准备事件名称及缩写}
-以下沿用相同命名规则。事件缩写在目录后的本节定义一次，后文图表直接引用；方向或端点的部署差异另行说明，不再为同一事件另设别名。
-\par\Topic{支付凭据获取：C2 直接交换及网络交互}{}
-\par\begingroup
-\fontsize{8.9}{12.0}\selectfont
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.13}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{7.0cm}>{\raggedright\arraybackslash}p{2.95cm}@{}}
-\toprule
-\textbf{事件缩写} & \textbf{统一中文名称} & \textbf{英文名称} & \textbf{方向 / 位置}\\
-\midrule
-PAC-Sub & 支付授权提交 & Payment Authorization Submission & SA$\to$CP\\
-CX-Req & 网络凭据申请 & Network Credential Request & CP$\to$Network\\
-CX-Res & 网络凭据响应 & Network Credential Response & Network$\to$CP\\
-PAC-Res & 支付凭据响应 & Payment Credential Response & CP$\to$SA\\
-\bottomrule
-\end{tabular}
-\par\endgroup
-\par\Topic{支付执行}{}
-\par\begingroup
-\fontsize{8.9}{12.0}\selectfont
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.13}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{7.0cm}>{\raggedright\arraybackslash}p{2.95cm}@{}}
-\toprule
-\textbf{事件缩写} & \textbf{统一中文名称} & \textbf{英文名称} & \textbf{方向 / 位置}\\
-\midrule
-CO-Sub & 结账授权与凭据提交 & Checkout Authorization and Credential Submission & SA$\to$M\\
-PSR-Sub & 商户支付提交 & Merchant Payment Submission & M$\to$MPP\\
-PP-Req & 支付处理请求 & Payment Processing Request & MPP$\to$Network\\
-PP-Res & 支付处理结果 & Payment Processing Response & Network$\to$MPP\\
-\bottomrule
-\end{tabular}
-\par\endgroup
-\par\Topic{结果确认与状态管理}{}
-\par\begingroup
-\fontsize{8.9}{12.0}\selectfont
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.13}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{7.0cm}>{\raggedright\arraybackslash}p{2.95cm}@{}}
-\toprule
-\textbf{事件缩写} & \textbf{统一中文名称} & \textbf{英文名称} & \textbf{方向 / 位置}\\
-\midrule
-PSR-Res & 支付结果返回 & Payment Result Response & MPP$\to$M\\
-CO-Rct & 结账回执返回 & Checkout Receipt Return & M$\to$SA\\
-PR & 支付回执分发 & Payment Receipt Distribution & 至 SA/CP/Network\\
-SU & 状态更新 & State Update & SA 内部\\
-RN & 结果通知 & Result Notification & SA$\to$U\\
-\bottomrule
-\end{tabular}
-\par\endgroup
-\par\Topic{共同准备事件}{}
-\par\begingroup
-\fontsize{8.9}{12.0}\selectfont
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.13}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{7.0cm}>{\raggedright\arraybackslash}p{2.95cm}@{}}
-\toprule
-\textbf{事件缩写} & \textbf{统一中文名称} & \textbf{英文名称} & \textbf{方向 / 位置}\\
-\midrule
-MS & 模型供给 & Model Supply & LLM$\to$AP\\
-APD & 部署 & Agent Provider Deployment & AP$\to$SA\\
-\bottomrule
-\end{tabular}
-\par\endgroup
-\Note{PR 列出支付回执的逻辑接收方，实际转交路径按部署记录；SU 包括授权范围和交易记录的更新。MS、APD 表示供给/部署责任，方向不等同于推理请求流向；RN 为用户结果通知的部署补充。}
-
-\clearpage
-\PageTitle{1}{01.4}{相关协议与技术术语}{协议架构中的技术术语}
-本节补充协议架构图使用的名称。原有角色及事件简称沿用前表，协议、产品和实现库的名称与角色简称分开使用。
-
-\par\begingroup
-\fontsize{8.8}{11.8}\selectfont
-\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.14}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.7cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{6.1cm}>{\raggedright\arraybackslash}p{4.95cm}@{}}
-\toprule
-\textbf{缩写 / 编号} & \textbf{中文名称} & \textbf{英文名称} & \textbf{本文用法}\\
-\midrule
-A2A & 智能体间通信协议 & Agent2Agent & 智能体间消息与任务交互\\
-UCP & 通用商务协议 & Universal Commerce Protocol & 商品、结账与支付接入\\
-ACT & 智能体商业信任协议 & Agentic Commerce Trust Protocol & 授权、商业交互、支付与存证\\
-IAC & 意图授权凭证 & Intent Authorization Credential & ACT 中的结构化意图授权\\
-A402 & HTTP 402 支付接入 & HTTP 402-based Payment Access & ACT 支付服务域的接入机制\\
-HTTP & 超文本传输协议 & Hypertext Transfer Protocol & 402 状态码与请求 / 响应\\
-API & 应用程序接口 & Application Programming Interface & 服务调用接口\\
-SDK & 软件开发工具包 & Software Development Kit & 协议与服务的实现库\\
-SPT & 共享支付令牌 & Shared Payment Token & Stripe 的受限支付令牌\\
-PSP & 支付服务提供商 & Payment Service Provider & 商户支付接入与处理\\
-EVM & 以太坊虚拟机 & Ethereum Virtual Machine & 兼容网络及合约执行环境\\
-USDC & 美元稳定币 & USD Coin & 图中采用的代币示例\\
-CDP & Coinbase 开发者平台 & Coinbase Developer Platform & 支付协调服务的一种提供方\\
-RPC & 远程过程调用 & Remote Procedure Call & 区块链节点通信接口\\
-CAIP-2 & 区块链标识规范 & Blockchain ID Specification & 网络标识 namespace:reference\\
-EIP-3009 & 授权转账提案 & Transfer With Authorization & 基于签名授权的代币转账\\
-EIP-712 & 结构化数据签名提案 & Typed Structured Data Hashing and Signing & 结构化数据的哈希与签名\\
-ERC-20 & 代币标准 & Token Standard & 可替代代币的合约接口\\
-\bottomrule
-\end{tabular}
-\par\endgroup
-
-\Topic{协议与实现名称}{Machine Payments Protocol 译作“机对机支付协议”，本文保留全名；其惯用缩写与商户支付处理方 MPP 相同，因此不另行使用。x402 为协议名称，\Code{mppx} 为机对机支付协议的实现库。}
-\Topic{产品与网络名称}{微信支付（WeChat Pay）、支付宝（Alipay）与 Stripe 为支付平台；微信 AI 支付、支付宝 AI 付为产品。Tempo、Base 为网络示例，Link 为钱包产品，Permit2 与 x402 Proxy 为授权转账相关合约机制。}
-\Note{A402 是机制名称，不是另一个角色简称；IAC 与 AP2 Mandate 分属不同协议，不能直接视为相同格式。}
-\Note{CAIP、EIP、ERC 分别为 Chain Agnostic Improvement Proposal、Ethereum Improvement Proposal、Ethereum Request for Comments；其编号表示具体规范，不是本文角色或事件代码。}
-\Source{相关协议官方文档及规范 [T1--T10]；AP2 角色与事件仍按第 01.1--01.3 节定义}
-
-\clearpage
-\PageTitle{0}{02}{研究背景}{智能体支付的技术要求与 AP2}
-中国支付清算协会印发的《智能体支付应用自律公约》（中支协发〔2026〕128 号）将用户授权和真实意愿作为智能体支付的前提，并对身份识别、授权管理、模型安全与交易存证提出要求。以下选取与本文研究相关的技术内容。\DocRef{D1}
-
-\Topic{身份识别与授权管理}{第 9--11 条提出探索智能体身份识别、验证、分级及其与用户的对应关系，并在支付链路上传递相关信息。第 13--16 条要求明确交易限额、扣款账户及优先级、有效期和操作权限，核验用户支付意愿，按授权执行，并保障撤销授权的权利。}
-
-\Topic{模型安全与数据保护}{第 19--21 条要求持续评估模型稳健性、透明性、可追溯性和输出可靠性，防范模型幻觉、注入攻击、指令篡改及越权交互；数据处理遵循用户授权、最小必要和全程防护原则。}
-
-\Topic{交易存证与运行保障}{第 18 条提出探索关键交易节点的可信存证，覆盖用户授权、模型决策、支付指令与风险控制。第 25--26 条强调测试验证、持续监测及人工服务、可退机制；第 28 条要求提供应用关闭、信息查询和执行结果展示。}
-
-\Topic{AP2 授权机制}{AP2 通过结账授权凭证和支付授权凭证，分别表示购买内容与付款权限；签名、密钥绑定及约束核验将授权与具体交易关联，签署回执记录处理结果。核验由确定性代码执行，支持用户在场和用户不在场流程。\DocRef{P1, P2, P4}}
-
-公约提出应用层要求，AP2 提供授权传递与核验机制；公约没有指定采用 AP2。签名与授权核验也不能保证模型正确理解用户意图。本文据此分析授权形成、凭据使用、支付执行和结果记录中的非对抗性错误、被动信息推断与主动攻击。
-
-\Source{《智能体支付应用自律公约》第 2、9--21、25--26、28 条 [D1]；AP2 v0.2 规范、授权模型与流程 [P1, P2, P4]}
-\clearpage
-\ChapterStart{03}{协议架构与支付流程}
-\PageTitle{1}{03.1}{协议分层与支付适配}{协议分层与支付适配}
-沿用图~\ref{fig:scope} 的角色划分，下图将微信支付、支付宝及相关协议纳入接入方案。AP2 侧重授权与核验；ACT 同时覆盖授权、商业交互、支付和存证。支付平台承担的角色由具体部署确定。
-\begin{center}
-% BEGIN INLINE FIGURE: payment_adapters
-% Revised from the supplied layering figure; WeChat/ACT sources T8--T10.
-\begingroup\setlength{\parskip}{0pt}\linespread{1}\selectfont
-\begin{tikzpicture}[x=1cm,y=1cm,
-  wide/.style={box,text width=15.6cm,minimum height=1cm},
-  proto/.style={safe,text width=7.1cm,minimum height=2cm},
-  branch/.style={box,text width=3.45cm,minimum height=2.15cm,font=\sffamily\fontsize{8.9}{11.5}\selectfont},
-  ann/.style={tag,font=\sffamily\fontsize{8.6}{11.2}\selectfont}]
-\path[use as bounding box] (0,0) rectangle (17,14.7);
-\node[wide] (business) at (8.5,14.05) {\textbf{业务与角色：用户 U、购物智能体 SA、商户 M}\\任务要求、商品 / 服务选择与结账};
-\node[proto] (ap2) at (4.3,11.8) {\textbf{UCP 商务交互 + AP2 授权}\\Checkout Mandate / Payment Mandate\\交易约束、结账绑定与签署回执};
-\node[proto] (act) at (12.7,11.8) {\textbf{ACT 智能体商业信任协议}\\IAC 意图授权凭证\\委托授权、商业交互、支付服务、存证};
-\draw[arrow] (business.south)--(8.5,13.25)-|(ap2.north);
-\draw[arrow] (8.5,13.25)-|(act.north);
-\node[wide,minimum height=1.25cm] (adapter) at (8.5,9.35) {\textbf{适配核验职责}\\核对订单、金额、收款方、授权范围及支付结果；转换目标接口所需材料};
-\draw[proof] (ap2.south)--(4.3,10.4)-|(adapter.north);
-\draw[proof] (act.south)--(12.7,10.4)-|(adapter.north);
-\node[ann,text=muted] at (8.5,8.1) {支付接入方案：按平台能力选择，跨协议转换需另行实现};
-
-\node[branch] (wx) at (2.05,6.55) {\textbf{微信支付接口}\\常规下单 / 收银台\\AI 支付：传统预下单\\再接 x402 方式下单};
-\node[branch] (ali) at (6.35,6.55) {\textbf{ACT / A402}\\HTTP 402 账单\\完成支付、携凭证重试\\商户核验后交付};
-\node[branch] (machine) at (10.65,6.55) {\textbf{Machine Payments}\\\textbf{Protocol}\\HTTP 402\\Challenge / Credential};
-\node[branch] (x402) at (14.95,6.55) {\textbf{x402 链上示例}\\HTTP 402\\支付要求与支付载荷\\Facilitator 验证 / 结算};
-\draw[arrow] (adapter.south)--(8.5,7.85)-|(wx.north);
-\draw[arrow] (8.5,7.85)-|(ali.north);
-\draw[arrow] (8.5,7.85)-|(machine.north);
-\draw[arrow] (8.5,7.85)-|(x402.north);
-
-\node[branch,fill=greenwash] (wxp) at (2.05,3.6) {\textbf{微信支付平台}\\对应本文可信平台 TS\\AI 支付：笔笔确认\\资金来自 AI 专属卡};
-\node[branch,fill=greenwash] (alip) at (6.35,3.6) {\textbf{支付宝 AI 付}\\确认、支付与凭证服务\\\Code{Payment-Proof}\\商户调用平台验凭证};
-\node[branch,fill=greenwash] (stripe) at (10.65,3.6) {\textbf{Stripe 接入示例}\\SPT / Tempo 支付方法\\PaymentIntent\\与支付处理记录};
-\node[branch,fill=greenwash] (base) at (14.95,3.6) {\textbf{链上支付实现}\\EVM 钱包、CDP 等服务\\Base 网络上的 USDC\\代币合约与链上确认};
-\draw[arrow] (wx)--(wxp);
-\draw[arrow] (ali)--(alip);
-\draw[arrow] (machine)--(stripe);
-\draw[arrow] (x402)--(base);
-\node[wide,fill=graywash,minimum height=1.4cm] at (8.5,1.15) {\textbf{与角色总览的职责对应}\\确认与转交：TS \quad 凭据提供：CP \quad 商户支付处理：MPP \quad 网络 / 发卡侧：Network\\同一平台可承担多项职责；CP、MPP 与 Network 按具体接入方案确定};
-\end{tikzpicture}
-\endgroup\space
-% END INLINE FIGURE: payment_adapters
-\FigureCaption{fig:protocol-adapters}{协议分层与支付适配。箭头表示接入所需的处理关系；不表示 AP2、ACT 与各支付平台已有统一互通接口。}
-\end{center}
-\Note{微信钱包 / 绑卡支付与 AI 专属卡是不同产品路径；图~\ref{fig:scope} 的 C1 是本文部署抽象，不能据此认定平台原生支持 AP2 Mandate。ACT 的 IAC、A402 支付凭证与 AP2 授权凭证需分别核验。}
-\Source{UCP / AP2 [T1]；机对机支付与 x402 [T3--T5]；ACT 与支付宝 [T8, T9]；微信支付 [T10]}
-
-\clearpage
-\PageTitle{1}{03.2}{机对机支付流程}{机对机支付流程}
-Machine Payments Protocol 通过 HTTP 402 告知支付要求。客户端按挑战获得支付凭据，再携带凭据重试请求；以下展示原图采用的 Stripe 接入，并把钱包与服务端适配器的职责分开。
-\begin{center}
-% BEGIN INLINE FIGURE: machine_payments_flow
-% Editable vector redraw of 876c02d3-b8ab-4b29-9256-8ee3ca255b9a.png.
-\begingroup\setlength{\parskip}{0pt}\linespread{1}\selectfont
-\begin{tikzpicture}[x=1cm,y=1cm,
-  party/.style={role,text width=2.8cm,minimum width=0cm,minimum height=1.05cm},
-  ann/.style={tag,font=\sffamily\fontsize{9}{11.8}\selectfont},
-  reply/.style={arrow,draw=teal}]
-\path[use as bounding box] (0,0) rectangle (17,16.2);
-\node[party,fill=greenwash] (client) at (1.75,15.3) {\textbf{智能体 / 客户端}\\Agent / Client};
-\node[party] (wallet) at (6.15,15.3) {\textbf{智能体钱包}\\Agent Wallet};
-\node[party] (server) at (10.55,15.3) {\textbf{商户服务端}\\接口 \Code{/paid} + \Code{mppx}};
-\node[party] (stripe) at (15,15.3) {\textbf{支付处理}\\Stripe 接入示例};
-\foreach \x in {1.75,6.15,10.55,15}{\draw[draw=line,line width=.6pt] (\x,14.65)--(\x,3.55);}
-
-\draw[arrow] (1.75,13.8)--node[ann,above]{1. 请求付费资源，未携带支付凭据}(10.55,13.8);
-\draw[reply] (10.55,12.65)--node[ann,above]{2. HTTP 402 + Payment Challenge}(1.75,12.65);
-\node[small,text=muted] at (6.15,12.05) {\Code{WWW-Authenticate: Payment}};
-\draw[arrow] (1.75,10.85)--node[ann,above]{3. 请求支付凭据}(6.15,10.85);
-\draw[reply] (6.15,9.65)--node[ann,above]{返回 SPT 或 Tempo 凭据}(1.75,9.65);
-\draw[arrow] (1.75,8.45)--node[ann,above]{4. 重发资源请求，携带 Credential}(10.55,8.45);
-\node[small,text=muted] at (6.15,7.85) {\Code{Authorization: Payment}};
-\draw[arrow] (10.55,6.65)--node[ann,above]{5. 验证与支付处理}(15,6.65);
-\draw[reply] (15,5.45)--node[ann,above]{支付确认 / 交易记录}(10.55,5.45);
-\draw[reply] (10.55,4.2)--node[ann,above]{6. 返回资源 + Payment-Receipt}(1.75,4.2);
-
-\draw[frame,fill=wash] (.1,.05) rectangle (16.9,2.95);
-\node[heading] at (.4,2.52) {服务端适配器的两种支付方法};
-\node[safe,text width=7.1cm,minimum height=1.35cm,font=\sffamily\fontsize{9}{11.5}\selectfont] at (4.35,1.05) {\textbf{SPT：共享支付令牌}\\钱包按挑战申请限额与有效期受限的 SPT；\\商户通过 Stripe 消费令牌并创建 PaymentIntent。};
-\node[safe,text width=7.1cm,minimum height=1.35cm,font=\sffamily\fontsize{9}{11.5}\selectfont] at (12.65,1.05) {\textbf{Tempo：稳定币支付}\\钱包生成方法规定的支付证明；适配器核验，\\按 Stripe 接入配置处理链上支付与交易记录。};
-\end{tikzpicture}
-\endgroup\space
-% END INLINE FIGURE: machine_payments_flow
-\FigureCaption{fig:protocol-machine}{机对机支付协议的资源付费流程，采用 Stripe 接入示例。\Code{/paid} 为示例路径；步骤 1--6 是本图时序编号，不新增本文的 AP2 事件代码。}
-\end{center}
-\Note{“Credential”是该协议的支付证明材料，不能仅凭名称等同于 AP2 Mandate。是否先转账、如何验证及怎样形成回执，取决于具体支付方法；图中给出成功流程。}
-\Source{用户提供的机对机支付流程图；协议 Challenge / Credential / Receipt 机制 [T3]；Stripe SPT 与 Tempo 接入 [T4]}
-
-\clearpage
-\PageTitle{1}{03.3}{x402 分层架构}{x402 分层架构}
-\Note{按原图分为七组，展示应用、消息、支付方案与结算的关系。L7--L1 是本文的阅读分组；向下箭头表示功能依赖，不代表固定的七步执行顺序。}
-\begin{center}
-% BEGIN INLINE FIGURE: x402_layers
-% Editable vector redraw of d7f369f0-2270-4fe1-b573-54cc1cc65e5f.png.
-% L7-L1 are the document's explanatory grouping, not a normative OSI stack.
-\begingroup\setlength{\parskip}{0pt}\linespread{1}\selectfont
-\begin{tikzpicture}[x=1cm,y=1cm,
-  cell/.style={box,fill=white,inner sep=3pt,text width=4.45cm,minimum height=1.12cm,
-    font=\sffamily\fontsize{8.2}{10.2}\selectfont},
-  lname/.style={anchor=north west,align=left,font=\sffamily\bfseries\fontsize{10}{13}\selectfont}]
-\path[use as bounding box] (0,0) rectangle (17,18.65);
-\foreach \top/\bottom in {18.6/16.55,16.1/13.85,13.4/10.85,10.4/8.05,7.6/5.55,5.1/2.85,2.4/.15}{
-  \draw[frame,fill=wash] (.1,\bottom) rectangle (16.9,\top);
-}
-\node[lname] at (.4,18.4) {L7\quad 应用与接入层};
-\node[cell] at (2.95,17.25) {\textbf{Client / Agent}\\x402 客户端 + 钱包};
-\node[cell] at (8.5,17.25) {\textbf{Resource Server}\\商户、服务端或付费接口};
-\node[cell] at (14.05,17.25) {\textbf{Resource}\\API、网页、MCP 工具、A2A 资源};
-\draw[pair] (5.18,17.25)--(6.27,17.25);
-\draw[arrow] (10.73,17.25)--(11.82,17.25);
-
-\node[lname] at (.4,15.9) {L6\quad 表示与传输层};
-\node[cell,minimum height=1.3cm] at (2.95,14.65) {\textbf{Transport SDK}\\\Code{@x402/fetch}、\Code{@x402/axios}\\\Code{@x402/express} / Python 中间件};
-\node[cell,minimum height=1.3cm] at (8.5,14.65) {\textbf{HTTP 402}\\Payment Required：提出支付要求\\重试请求携带支付载荷};
-\node[cell,minimum height=1.3cm] at (14.05,14.65) {\textbf{HTTP 头字段}\\\Code{PAYMENT-REQUIRED}\\\Code{PAYMENT-SIGNATURE}\\\Code{PAYMENT-RESPONSE}};
-
-\node[lname] at (.4,13.2) {L5\quad 核心数据模型};
-\node[cell,minimum height=1.6cm] at (2.95,11.85) {\textbf{PaymentRequirements}\\scheme / network / asset\\amount / payTo\\maxTimeoutSeconds / extra};
-\node[cell,minimum height=1.6cm] at (8.5,11.85) {\textbf{PaymentPayload}\\accepted + payload\\\textbf{ResourceInfo / Extensions}\\资源信息与扩展数据};
-\node[cell,minimum height=1.6cm] at (14.05,11.85) {\textbf{VerifyResponse}\\isValid / payer / invalidReason\\\textbf{SettleResponse}\\success / transaction\\network / payer};
-
-\node[lname] at (.4,10.2) {L4\quad 支付方案 Scheme};
-\node[cell,minimum height=1.18cm] at (2.95,9.05) {\textbf{exact}：固定金额\\\textbf{upto}：授权上限内按实际量结算};
-\node[cell,minimum height=1.18cm] at (8.5,9.05) {\textbf{batch-settlement}\\commit $\to$ accumulate\\$\to$ redeem};
-\node[cell,minimum height=1.18cm] at (14.05,9.05) {\textbf{支付时序 paymentFlow}\\authorization / upfront / escrow};
-\node[font=\sffamily\fontsize{8.3}{10.6}\selectfont,text=muted] at (8.5,8.28) {金额、收款方、期限、nonce 与重放保护按具体 scheme 和网络绑定核验。};
-
-\node[lname] at (.4,7.4) {L3\quad 支付协调层 Facilitator};
-\node[cell] at (2.95,6.25) {\textbf{FacilitatorClient}\\资源服务端调用协调接口};
-\node[cell] at (8.5,6.25) {\textbf{验证与结算接口}\\POST /verify\quad POST /settle\\GET /supported：查询支持能力};
-\node[cell] at (14.05,6.25) {\textbf{部署方式}\\CDP Facilitator / 自建服务\\也可由资源服务端自行执行};
-
-\node[lname] at (.4,4.9) {L2\quad 网络绑定与签名：EVM 示例};
-\node[cell,minimum height=1.3cm] at (2.95,3.65) {\textbf{EIP-3009}\\transferWithAuthorization\\\textbf{Permit2 + x402 Proxy}};
-\node[cell,minimum height=1.3cm] at (8.5,3.65) {\textbf{EIP-712 Typed Data}\\结构化签名与验签\\按网络与账户类型选择签名规则};
-\node[cell,minimum height=1.3cm] at (14.05,3.65) {\textbf{CAIP-2 网络标识}\\namespace:reference\\Base 主网示例：\Code{eip155:8453}};
-
-\node[lname] at (.4,2.2) {L1\quad 结算与资产层：链上示例};
-\node[cell,minimum height=1.3cm] at (2.95,.95) {\textbf{USDC / ERC-20 资产}\\按所选代币的授权机制转账};
-\node[cell,minimum height=1.3cm] at (8.5,.95) {\textbf{Token / Smart Contract}\\执行转账并核对链上状态};
-\node[cell,minimum height=1.3cm] at (14.05,.95) {\textbf{RPC / Gas Payer}\\交易提交、费用承担与最终性\\Transaction / Finality};
-\foreach \from/\to in {16.55/16.1,13.85/13.4,10.85/10.4,8.05/7.6,5.55/5.1,2.85/2.4}{
-  \draw[arrow] (8.5,\from)--(8.5,\to);
-}
-\end{tikzpicture}
-\endgroup\space
-% END INLINE FIGURE: x402_layers
-\FigureCaption{fig:protocol-x402}{x402 分层架构。下两层采用 EVM 链上示例；scheme、网络与支付时序的支持情况由实现决定，需通过能力发现与配置核对。}
-\end{center}
-\Source{用户提供的 x402 架构图；x402 v2 核心、HTTP 传输和 scheme 规范 [T5--T7]；核查日期 2026-11-17}
-
-\clearpage
-\ChapterStart{04}{对象范围与属性}
-\PageTitle{1}{04.1}{角色与接口}{角色关系与接口分支}
-\label{page:roles}
-\textbf{购物智能体 SA 居中，连接用户授权、商户结账与支付凭据等交互。}
-TS 统一表示可信平台，Adv 表示场景中的敌手。下方示例一为 R1+C1，示例二为 R2+C2。
-
-\begin{center}
-\begin{tikzpicture}[x=1cm,y=1.13cm,tag/.append style={font=\sffamily\fontsize{8.3}{10.8}\selectfont}]
-\path[use as bounding box] (0,2.5) rectangle (17.2,10.2);
-\node[role,text width=2.85cm] (user) at (3.1,9.0) {用户 U};
-\node[danger,text width=2.8cm,font=\sffamily\fontsize{9}{11.7}\selectfont] (adv) at (1.9,7.6) {\textbf{敌手 Adv}\\[2pt]能力按场景指定};
-\node[role,text width=3.25cm] (ts) at (8.65,9.0) {可信平台 TS};
-\node[role,text width=3.25cm] (fm) at (14.2,9.0) {基础大模型 LLM};
-\node[role,text width=3.25cm] (provider) at (14.2,6.25) {智能体提供方 AP};
-\draw[arrow] ([yshift=5pt]ts.west)--([yshift=5pt]user.east) node[midway,above,tag] {授权展示 AD};
-\draw[arrow] ([yshift=-5pt]user.east)--([yshift=-5pt]ts.west) node[midway,below,tag] {确认反馈 UC};
-\node[role,text width=2.85cm,fill=blue!10,line width=1pt] (sa) at (8.65,6.25) {\textbf{购物智能体 SA}};
-\node[role,text width=2.85cm] (m) at (3.1,6.25) {商户 M};
-\node[role,fill=graywash,draw=muted!55,text width=2.85cm,minimum height=1.05cm] (cp) at (14.2,3.9) {凭据提供方 CP};
-\node[role,fill=graywash,draw=muted!55,text width=3.25cm,minimum height=1.05cm] (mpp) at (3.1,3.9) {商户支付处理方 MPP};
-\node[role,fill=graywash,draw=muted!55,text width=3.25cm,minimum height=1.05cm] (net) at (8.65,3.9) {支付网络 / 发卡侧\\Network};
-\draw[arrow] (user.south)--(sa.north west) node[midway,above,tag] {任务要求 TR};
-\draw[arrow] ([xshift=-5pt]sa.north)--([xshift=-5pt]ts.south) node[midway,left,tag] {授权请求 AR\\授权转交\\PX-Sub};
-\draw[arrow] ([xshift=5pt]ts.south)--([xshift=5pt]sa.north) node[midway,right,tag] {授权返回 MR\\凭据转交返回\\PX-Res};
-\draw[pair] (ts.south east)--(provider.north west) node[pos=.65,above right,tag] {AP 签署 AS};
-\draw[pair] (ts.north)--(8.65,10.0)--(16.8,10.0)--(16.8,3.9)--(cp.east);
-\node[tag,anchor=north] at (12.8,10.0) {支付后台交互 PB};
-\draw[arrow,draw=muted,line width=1pt] (fm.south)--(provider.north) node[midway,right,tag] {模型供给 MS};
-\draw[arrow,draw=muted,line width=1pt] ([yshift=5pt]provider.west)--([yshift=5pt]sa.east) node[midway,above,tag] {部署 APD};
-\draw[arrow] ([yshift=-5pt]provider.west)--([yshift=-5pt]sa.east) node[midway,below,tag] {授权返回 MR};
-\draw[pair] (sa)--(m) node[midway,above,tag] {结账交互 CO};
-\draw[pair] (sa.south east)--(cp.north west) node[midway,above right,tag] {支付授权与凭据 PAC};
-\draw[pair] (m.south)--(mpp.north) node[midway,left,tag] {支付提交与回执\\PSR};
-\draw[pair] (cp.west)--(net.east) node[midway,above,tag] {网络凭据交互 CX};
-\draw[pair] (mpp)--(net) node[midway,above,tag] {支付处理 PP};
-\draw[arrow] (2.8,2.75)--(3.6,2.75);
-\node[small,anchor=west] at (3.75,2.75) {角色间交互};
-\draw[arrow,draw=muted,line width=1pt] (10.5,2.75)--(11.3,2.75);
-\node[small,anchor=west] at (11.45,2.75) {模型供给 / 部署};
-\end{tikzpicture}
-\par\vspace{5pt}
-\begin{tikzpicture}[x=1cm,y=1cm,
- flowrole/.style={box,fill=white,minimum height=.55cm,text width=.75cm,inner sep=3pt,font=\sffamily\fontsize{8.5}{10.8}\selectfont},
- flowtag/.style={tag,font=\sffamily\fontsize{8}{10}\selectfont,inner xsep=1pt,inner ysep=1pt},
- flowhead/.style={heading,font=\sffamily\bfseries\fontsize{9.3}{12}\selectfont},
- flownote/.style={small,font=\sffamily\fontsize{8.3}{11}\selectfont}]
-\path[use as bounding box] (0,0) rectangle (17.2,5.85);
-\draw[frame,draw=teal!45,fill=greenwash!45] (.1,.1) rectangle (8.35,5.75);
-\draw[frame,draw=blue!45,fill=wash] (8.7,.1) rectangle (17.1,5.75);
-\node[flowhead,text=teal] at (.4,5.36) {授权返回\quad R1\; 或\; R2};
-\node[flowhead,text=blue] at (9.0,5.36) {凭据获取\quad C1\; 或\; C2};
-\node[flownote,anchor=west] at (.4,4.75) {示例一\quad R1：由 TS 返回};
-\node[flowrole] (r1ts) at (1.3,3.93) {TS};
-\node[flowrole] (r1sa) at (7.1,3.93) {SA};
-\draw[proof] (r1ts)--(r1sa) node[midway,above,flowtag,yshift=7pt] {授权返回 MR};
-\node[flownote,text=teal] at (4.2,3.36) {用户确认后返回 Mandate};
-\draw[draw=teal!25] (.4,2.95)--(8.05,2.95);
-\node[flowtag,text=teal,inner xsep=6pt] at (4.2,2.95) {或};
-\node[flownote,anchor=west] at (.4,2.56) {示例二\quad R2：由 AP 后台返回};
-\node[flowrole] (r2ts) at (1.3,1.68) {TS};
-\node[flowrole] (r2ap) at (4.2,1.68) {AP};
-\node[flowrole] (r2sa) at (7.1,1.68) {SA};
-\draw[proof] (r2ts)--(r2ap) node[midway,above,flowtag,yshift=7pt] {签署请求 AS-Req};
-\draw[proof] (r2ap)--(r2sa) node[midway,above,flowtag,yshift=7pt] {授权返回 MR};
-\node[flownote,text=teal] at (4.2,.79) {用户经 TS 确认，AP 签署并返回 Mandate};
-\node[flownote,anchor=west] at (9.0,4.75) {示例一\quad C1：经 TS 转交};
-\node[flowrole,text width=.6cm] (c2sa) at (9.65,3.93) {SA};
-\node[flowrole,text width=.9cm] (c2ts) at (11.25,3.93) {\mbox{TS}};
-\node[flowrole,text width=.6cm] (c2cp) at (12.85,3.93) {CP};
-\node[flowrole,text width=.9cm] (c2tsback) at (14.45,3.93) {\mbox{TS}};
-\node[flowrole,text width=.6cm] (c2back) at (16.05,3.93) {SA};
-\draw[arrow] (c2sa)--(c2ts) node[midway,above,flowtag,yshift=7pt] {PX-Sub};
-\draw[arrow] (c2ts)--(c2cp) node[midway,above,flowtag,yshift=7pt] {PB-Sub};
-\draw[arrow] (c2cp)--(c2tsback) node[midway,above,flowtag,yshift=7pt] {PB-Res};
-\draw[arrow] (c2tsback)--(c2back) node[midway,above,flowtag,yshift=7pt] {PX-Res};
-\node[flownote,text=blue] at (12.9,3.36) {前两步提交 Mandate，后两步返回 token};
-\draw[draw=blue!25] (9.0,2.95)--(16.8,2.95);
-\node[flowtag,text=blue,inner xsep=6pt] at (12.85,2.95) {或};
-\node[flownote,anchor=west] at (9.0,2.56) {示例二\quad C2：SA 直接与 CP 交换};
-\node[flowrole] (c1sa) at (9.9,1.68) {SA};
-\node[flowrole] (c1cp) at (12.85,1.68) {CP};
-\node[flowrole] (c1back) at (15.8,1.68) {SA};
-\draw[arrow] (c1sa)--(c1cp) node[midway,above,flowtag,yshift=7pt] {PAC-Sub};
-\draw[arrow] (c1cp)--(c1back) node[midway,above,flowtag,yshift=7pt] {PAC-Res};
-\node[flownote,text=blue] at (12.9,.79) {提交 Mandate，CP 核验后返回 token};
-\end{tikzpicture}
-\FigureCaption{fig:scope}{角色总览与接口分支示例。上下两行分别为 R1+C1、R2+C2 两套完整示例；实线及颜色区分关系和功能，不表示必选或可省略。分支图中重复的缩写指同一角色。双向线标交互组，分支标具体事件；名称见第 01 节，Network 参与按支付轨道确定。回执分发、内部更新与用户通知在图~\ref{fig:business-events} 及后文展开。}
-\end{center}
-\Note{凭据交换以 SA 已持有有效 Payment Mandate 为前提。R2 为可信 AP 签署后直接返回的部署变体；C1 由可信平台 TS 统一承担授权与凭据转交。两者均保留用户确认、授权签署和 CP 核验职责。}
-\Source{AP2 角色、流程及授权 [P1, P2, P4]；供给、部署和接口中转为本文的部署表达}
-\clearpage
-\PageTitle{1}{04.2}{对象模型与范围}{分析对象与范围划分}
-\label{page:object-hierarchy}
-\textbf{明确参与方与传输路径的含义，并按业务、智能体和基础设施划分分析范围。}
-
-\begin{center}
-\begin{tikzpicture}[x=1cm,y=1.25cm]
-\path[use as bounding box] (0,0) rectangle (17.2,4.6);
-\draw[frame,fill=wash!35] (.1,.1) rectangle (17.1,4.5);
-\node[heading] at (.45,4.07) {有向对象模型\quad $G=(V,E)$};
-\node[small,anchor=east,text=muted] at (16.75,4.07) {按对象类型分组};
-\draw[frame,fill=white] (.4,.4) rectangle (8.35,3.55);
-\draw[frame,fill=greenwash!60] (8.65,.4) rectangle (16.8,3.55);
-\node[heading] at (.75,3.07) {节点 node\quad 集合 $V$};
-\node[align=left,anchor=west,text width=7.15cm] at (.75,1.56)
- {处理、保存信息或作出决定的主体\\[6pt]
-  主体可对应角色、服务或组件\\[6pt]
-  平台内部功能可按选定粒度合并建模};
-\node[heading,text=teal] at (9.0,3.07) {有向传输路径 transpath\quad 集合 $E$};
-\node[align=left,anchor=west,text width=7.35cm] at (9.0,1.56)
- {发送方 $u$\quad 接收方 $v$\\[6pt]
-  消息类型 $m$\quad 传输通道 $c$\\[6pt]
-  一条路径记为 $e=(u,v,m,c)$};
-\end{tikzpicture}
-\FigureCaption{fig:object-model}{有向对象模型的组成。请求、响应、回执、通知及状态读写分别登记；同一对节点可以有多条路径。可读取内容的中间主体另列为节点。}
-\end{center}
-
-\begin{center}
-\begin{tikzpicture}[x=1cm,y=1.25cm]
-\path[use as bounding box] (0,0) rectangle (17.2,4.45);
-\draw[frame,fill=wash!35] (.1,.1) rectangle (17.1,4.35);
-\node[heading] at (.45,3.92) {范围划分};
-\node[small,anchor=east,text=muted] at (16.75,3.92) {按功能与依赖分组};
-\draw[frame,fill=white] (.4,.4) rectangle (5.65,3.4);
-\draw[frame,fill=greenwash!60] (5.95,.4) rectangle (11.25,3.4);
-\draw[frame,fill=graywash] (11.55,.4) rectangle (16.8,3.4);
-\node[heading] at (.75,2.93) {业务层};
-\node[align=left,anchor=west,text width=4.55cm] at (.75,1.55)
- {\fontsize{9.4}{11.7}\selectfont 任务委托与授权\\[1pt]商品/服务选择与结账\\[1pt]支付凭据获取\\[1pt]支付执行\\[1pt]结果确认与状态管理};
-\node[heading,text=teal] at (6.3,2.93) {智能体层};
-\node[align=left,anchor=west,text width=4.6cm] at (6.3,1.43)
- {模型推理与工具调用\\[6pt]事件与调度\\[6pt]任务委派};
-\node[heading,text=muted] at (11.9,2.93) {基础设施层};
-\node[align=left,anchor=west,text width=4.55cm] at (11.9,1.43)
- {身份与密钥\\[6pt]存储、网关与宿主\\[6pt]模型、构建与配置来源};
-\end{tikzpicture}
-\FigureCaption{fig:scope-layers}{分析范围的三类分组。具体服务和依赖按实际部署纳入；供给与部署关系继续落实到接口、制品和配置。}
-\end{center}
-
-\Source{对象模型与范围划分为本文分析约定；AP2 角色与实现考虑 [P1, P5]}
-\clearpage
-\PageTitle{0}{05}{业务与事件}{业务与事件对应关系}
-图~\ref{fig:scope-layers} 的业务层在此展开。\textbf{业务是目标，事件是完成目标的具体处理。}业务可循环、分支或回退；同一交互组按方向和消息用途区分事件，实例可重复发生。唯一事件缩写见第 01 节。
-
-\begin{center}
-\begin{tikzpicture}[x=1cm,y=1cm,
- biz/.style={safe,text width=3.65cm,minimum height=1.65cm,font=\sffamily\bfseries\fontsize{10}{13}\selectfont},
- events/.style={box,fill=white,text width=11.55cm,minimum height=1.65cm,align=left,font=\sffamily\fontsize{9.2}{13}\selectfont}]
-\path[use as bounding box] (0,0) rectangle (17.2,12.6);
-\node[heading] at (.15,12.2) {业务};
-\node[heading] at (4.85,12.2) {对应事件（按处理目的归组，非固定时序）};
-\node[biz] (b1) at (2.05,10.85) {业务一\\任务委托与授权};
-\node[events] (e1) at (10.95,10.85)
- {任务要求 TR；授权请求 AR；授权展示 AD；确认反馈 UC\\
- 签署请求 AS-Req；签署响应 AS-Res；授权返回 MR\\
- 签署与返回按用户签署、AP 签署及 R1/R2 的完整分支确定};
-\node[biz] (b2) at (2.05,8.65) {业务二\\商品/服务选择与结账};
-\node[events] (e2) at (10.95,8.65)
- {购物查询 CO-Query；商品与报价返回 CO-Offer；结账请求 CO-Req\\
- 结账对象返回 CO-Obj；关闭授权生成 CM\\
- 查询可重复；用户在场确认或重新授权回到业务一};
-\node[biz] (b3) at (2.05,6.45) {业务三\\支付凭据获取};
-\node[events] (e3) at (10.95,6.45)
- {C1：授权转交 PX-Sub/PB-Sub；凭据响应 PB-Res/PX-Res\\
- C2：支付授权提交 PAC-Sub；支付凭据响应 PAC-Res\\
- 适用的网络交互：网络凭据申请 CX-Req；网络凭据响应 CX-Res};
-\node[biz] (b4) at (2.05,4.25) {业务四\\支付执行};
-\node[events] (e4) at (10.95,4.25)
- {结账授权与凭据提交 CO-Sub；商户支付提交 PSR-Sub\\
- 支付处理请求 PP-Req；支付处理结果 PP-Res\\
- 接收方的授权核验、处理与执行状态纳入相应事件};
-\node[biz] (b5) at (2.05,2.05) {业务五\\结果确认与状态管理};
-\node[events] (e5) at (10.95,2.05)
- {支付结果返回 PSR-Res；结账回执返回 CO-Rct；支付回执分发 PR\\
- 状态更新 SU；结果通知 RN\\
- 成功与失败都需确认；不确定结果保留待查状态};
-\foreach \i in {1,...,5} {\draw[arrow] (b\i.east)--(e\i.west);}
-\node[small,text=muted,text width=16.5cm] at (8.6,.32)
- {共同准备事件：模型供给 MS、部署 APD；运行依赖附到实际使用它的事件。};
-\end{tikzpicture}
-\FigureCaption{fig:business-events}{业务与事件对应图，接续图~\ref{fig:scope-layers} 的范围划分。交互组沿用图~\ref{fig:scope}，具体事件使用唯一缩写；CM、PR、SU、RN 补明内部处理及结果环节。完整方向和消息类型见后文各业务树。}
-\end{center}
-
-\Topic{事件与传输路径}{传输事件包括一次消息发送及接收处理，以唯一事件缩写及其方向、消息类型区分；例如 CO-Offer 是商品与报价返回，CO-Rct 是结账回执返回，二者同属 CO 交互组。CM、SU 是内部处理，不强加一条外部传输路径。}
-\Topic{业务范围}{这五项覆盖本文从任务到交易结果的主线，登录、绑卡、履约、退款、争议与其他支付轨道不宣称已全部展开。若纳入实际研究，应在相应业务补事件；超时、拒绝、重试和回退则作为现有事件的结果或再次发生来检查。}
-\Source{事件依据 AP2 角色、流程与 Action Authorization [P1, P2, P4]；中转、准备及用户通知含本文部署补充}
-\clearpage
-\PageTitle{0}{06}{三类场景与对手能力}{场景分类与对手能力}
-本文以 Adv（Adversary）表示敌手，可对应既有角色或外部主体。事件下分为\textbf{自身非对抗性、被动、主动}三类场景：自身非对抗性不引入 Adv；被动与主动分别限定其观察、推断和干预能力。分类不以角色位于系统内部或外部为依据。
+{\color{teal}\bfseries 01\quad 总体框架\par}
+本文研究 AP2 交易系统中，参与节点（\textbf{node}）与有向传输路径（\textbf{transpath}）
+在不同对手能力和观察条件下形成的安全风险。
+分析依次确定系统边界、对象范围、对手能力与可见信息，再按受损的安全属性归类攻击机制。
 
 \begin{center}
 \begin{tikzpicture}[x=1cm,y=1cm]
-\path[use as bounding box] (0,0) rectangle (17.2,7.4);
-\draw[frame,fill=wash] (.42,1.15) rectangle (5.38,6.95);
-\draw[frame,draw=teal!70,fill=greenwash] (6.12,1.15) rectangle (11.08,6.95);
-\draw[frame,draw=risk!65,fill=riskwash] (11.82,1.15) rectangle (16.78,6.95);
-\node[font=\sffamily\bfseries\fontsize{10}{13}\selectfont] at (2.9,6.23) {自身非对抗性};
-\node[font=\sffamily\bfseries\fontsize{10}{13}\selectfont] at (8.6,6.23) {被动 Adv};
-\node[font=\sffamily\bfseries\fontsize{10}{13}\selectfont] at (14.3,6.23) {主动 Adv};
-\node[text width=4.6cm,align=left,anchor=north] at (2.9,5.65)
- {
- 不引入 Adv。\\[8pt]
- 观察正常任务、输入和环境，检查理解、推理、实现与运行是否出错。\\[8pt]
- 例：SA 误解含运费预算；接口超时后自然重试。};
-\node[text width=4.6cm,align=left,anchor=north] at (8.6,5.65)
- {
- 保持模型规定的交互行为。\\[8pt]
- 使用已允许的内容、密钥、记录或元数据，进行观察与推断。\\[8pt]
- 例：诚实但好奇的 CP 将签发记录与支付记录关联。};
-\node[text width=4.6cm,align=left,anchor=north] at (14.3,5.65)
- {
- 在给定权限内干预系统。\\[8pt]
- 注入输入，修改、伪造、重放或扣留消息，操纵状态或运行组件。\\[8pt]
- 例：恶意商户注入指令；恶意 SA 提交越权授权。};
-\node[small,text=muted,text width=16.3cm] at (8.6,.35)
- {无论哪一类，都要写清保护目标、发生条件与可观察结果；不能仅凭角色名称推出能力或安全性。};
+\path[use as bounding box] (0,0) rectangle (17.2,7.8);
+\node[heading] at (.2,7.42) {保护目标};
+\foreach \x/\t in {2.1/授权与执行一致,6.45/身份与内容完整,10.8/保密与隐私,15.15/状态与可用性}
+  \node[safe,text width=3.4cm,minimum height=.75cm] at (\x,6.65) {\t};
+\draw[draw=line] (.3,5.92)--(16.9,5.92);
+\node[heading] at (.2,5.5) {分析顺序};
+\node[role,text width=3.25cm,minimum height=2.4cm] (s1) at (2.1,3.8)
+  {\textbf{对象范围}\\[5pt]节点 / 传输路径\\角色、消息与信任边界\\[3pt]\textcolor{teal}{第 2 页}};
+\node[role,text width=3.25cm,minimum height=2.4cm] (s2) at (6.45,3.8)
+  {\textbf{对手能力}\\[5pt]主动 / 被动\\行为控制与观察权限\\[3pt]\textcolor{teal}{第 3 页}};
+\node[role,text width=3.25cm,minimum height=2.4cm] (s3) at (10.8,3.8)
+  {\textbf{观察条件}\\[5pt]通道 / 端点 / 披露\\可见字段、元数据\\[3pt]\textcolor{teal}{第 4 页}};
+\node[role,text width=3.25cm,minimum height=2.4cm] (s4) at (15.15,3.8)
+  {\textbf{攻击归类}\\[5pt]七类安全边界\\机制、条件与核验目标\\[3pt]\textcolor{teal}{第 5--8 页}};
+\draw[arrow] (s1)--(s2);\draw[arrow] (s2)--(s3);\draw[arrow] (s3)--(s4);
+\node[box,fill=graywash,text width=16cm,minimum height=1.25cm] at (8.6,1.3)
+  {\textbf{各层共同记录}\quad 协议已有机制\quad /\quad 部署信任假设\quad /\quad 残余风险\quad /\quad 核验要求};
+\draw[proof] (8.6,2.5)--(8.6,2.01);
+\node[small,text=muted] at (8.6,.24)
+  {类别索引：A 授权\quad B 语义\quad C 传输\quad D 凭证\quad E 状态\quad F 隐私\quad G 环境};
 \end{tikzpicture}
-\FigureCaption{fig:scenario-types}{三类场景的统一口径。“诚实但好奇”是被动对手模型的一种，不再单独占据一个风险章节。}
+\FigureCaption{fig:overview}{从保护目标到分类汇总的分析结构。对象、能力与观察条件共同决定风险，不能仅凭某一项标签判断攻击是否成立。}
 \end{center}
 
-\Topic{被动对手的视图与推断能力}{明确能读哪些字段、日志和元数据，能否保留记录、与谁联合观察，以及哪些关联属于允许泄漏。读取本来不可访问的文件、发起额外请求或主动外泄，都需要另列能力；可见信息本身不一定违反隐私目标。}
-\Topic{主动对手的控制能力}{分别写明 Adv 可控制输入、网络路径、角色程序、存储或密钥的哪一部分。恶意 U、SA、M、AP 或新的第三方都可以成为具体场景中的敌手，但不能在同一案例中无条件赋予全部能力。串谋附在被动或主动场景中，不新增第四类。}
-\Topic{诚实组件假设}{CP、MPP、TS 或 Network 的诚实性应逐场景声明；它们不是因“支付基础设施”或“可信”名称就绝对安全。某项证明依赖正确核验、密钥不泄漏或原子状态更新时，应明确写出，不能把“诚实”默认为一切实现都正确。}
-\Source{AP2 各角色责任与恶意 Agent 场景 [P1–P3]；非对抗性错误 [S7]；Adv 与三类场景为本文分析约定}
+\Topic{协议基线}{AP2 已规定签名授权、密钥绑定、交易哈希绑定、选择性披露及相应核验规则。
+其作用是将用户要求锁定到 AP2 授权凭证中，并在交易执行时逐项核验；具体保护强度取决于约束表达、密码实现和核验执行是否正确。\DocRef{P1--P3}}
+\Topic{研究边界}{本文采用用户不在场的授权流程作为分析基线，并纳入模型、工具和部署依赖。
+图中的角色可由不同实体承担，也可合并部署；合并部署不会消除其逻辑职责与信任边界。}
+\Topic{结论性质}{所列内容是有条件的威胁分析，不是已复现漏洞清单。
+分类用于检查主要安全边界；风险覆盖程度仍取决于实际部署、权限配置、消息类型与对手组合。}
+\Source{AP2 规范、授权模型与安全考虑 [P1--P3]}
+
 \clearpage
-\PageTitle{0}{07}{分析方法}{事件分析流程与记录要求}
-从图~\ref{fig:business-events} 选定业务和事件，再按图~\ref{fig:scenario-types} 的三类场景分别检查。\textbf{先固定实际分支与处理对象，再讨论出错或攻击条件。}以下内容是分析方法，不是对象自身的额外属性，也不增加系统实体。
+\PageTitle{02}{对象范围}{先划定节点，再展开每一次传输}
+\textbf{node 是处理、保存或决定信息的信任主体；transpath 是两个主体之间的一次有向逻辑传递。}
+同一消息经过代理、网关或其他可读取内容的中间主体时，应继续拆分节点与路径。
 
 \begin{center}
-\begin{tikzpicture}[x=1cm,y=1cm,
- rec/.style={box,align=left,text width=15.55cm,minimum height=1.1cm,font=\sffamily\fontsize{9.5}{13}\selectfont}]
-\path[use as bounding box] (0,0) rectangle (17.2,8.8);
-\node[rec] (r1) at (8.6,7.95) {\textbf{1\quad 业务与事件}\\任务和阶段；事件名称；采用 R1/R2、C1/C2 或哪个支付轨道；触发和结束条件};
-\node[rec] (r2) at (8.6,6.35) {\textbf{2\quad 参与方与消息}\\发送方、接收方、实际端点与通道；消息、可见字段与元数据；接收处理和状态变化};
-\node[rec,fill=greenwash] (r3) at (8.6,4.75) {\textbf{3\quad 场景与对手能力}\\正常错误基线；Adv 的角色、可见信息、允许泄漏与控制能力；串谋及仍诚实的组件};
-\node[rec] (r4) at (8.6,3.15) {\textbf{4\quad 判据与证据}\\要保护什么；何时算违反；需要哪些输入、授权、回执与执行记录；哪些仍待核实};
-\node[rec,fill=graywash] (r5) at (8.6,1.55) {\textbf{5\quad 防护与组合检查}\\已有核验机制是否执行；残余问题、代价与误拒；与其他事件共享的状态、视图和根因};
-\foreach \i/\j in {1/2,2/3,3/4,4/5} {\draw[arrow] (r\i.south)--(r\j.north);}
+\begin{tikzpicture}[x=1cm,y=1cm]
+\path[use as bounding box] (0,0) rectangle (17.2,10.2);
+\draw[boundary,fill=greenwash!45] (.25,7.65) rectangle (16.95,9.95);
+\node[heading,text=teal] at (.55,9.6) {授权边界：可信交互与授权签署};
+\node[safe,text width=3.3cm] (ts) at (3.1,8.5) {用户 / 可信交互面 TS};
+\node[safe,text width=4.1cm] (signer) at (11.9,8.5) {授权提供方 / 根签名器};
+\draw[proof] (ts)--(signer) node[midway,above,tag] {确认与签署请求};
+\node[role,text width=2.85cm] (sa) at (3.1,6.25) {购物智能体 SA};
+\node[role,text width=2.85cm] (m) at (8.65,6.25) {商户 M};
+\node[role,text width=2.85cm] (cp) at (14.2,6.25) {凭据提供方 CP};
+\node[role,text width=3.25cm] (mpp) at (8.65,3.9) {商户支付处理方 MPP};
+\node[role,text width=2.85cm] (net) at (14.2,3.9) {支付网络 / 发卡侧};
+\draw[pair] (ts.south)--(sa.north);
+\draw[proof] (signer.south)--(11.9,7.12)--(3.1,7.12)--(sa.north);
+\node[tag] at (6.3,7.12) {授权凭证};
+\draw[pair] (sa)--(m) node[midway,above,tag] {结账交互};
+\draw[pair] (sa.south)--(3.1,5.05)--(14.2,5.05)--(cp.south);
+\node[tag] at (6.3,5.05) {支付授权与凭据};
+\draw[pair,preaction={draw=white,line width=3pt}] (m.south)--(mpp.north);
+\draw[pair] (cp.south east)--(16.0,5.5)--(16.0,3.9)--(net.east);
+\draw[pair] (mpp)--(net) node[midway,above,tag] {支付处理};
+\draw[draw=line,dashed] (.3,2.95)--(16.9,2.95);
+\node[box,fill=graywash,text width=15.9cm,minimum height=1.45cm] at (8.6,1.7)
+  {\textbf{部署扩展节点}\quad 按实际依赖接入上述角色\\[4pt]
+   模型推理\quad 工具 / MCP\quad 事件与调度\quad 受托智能体\\
+   身份与密钥\quad 状态 / 日志 / 记忆\quad 代理 / 宿主\quad 构建 / 配置来源};
 \end{tikzpicture}
-\FigureCaption{fig:method}{逐事件的分析顺序与记录模板。对象、通道、可见信息和对手能力在同一记录内对应；事实、假设与待核实项分别标明。}
+\FigureCaption{fig:scope}{AP2 角色关系与扩展对象。双向线仅表示交互关系，具体分析时必须拆为不同方向的 transpath；本图不是完整报文时序。授权区域采用可信授权提供方模型，支付网络分支按支付轨道确定。}
 \end{center}
 
-\Topic{事件记录示例}{在 PAC-Sub（SA→CP） 中，先固定提交的 Payment Mandate、连接终点、CP 的核验代码与结果。自身非对抗性检查是否选错授权；被动检查 CP 能否从允许视图关联任务；主动检查恶意 SA 能否让超范围授权被接受。三者使用不同判据。}
-\Topic{分析树结构}{每张树以业务为根，一级节点为具体事件，二级固定为三类场景。叶框内举例，邻近文字解释敌手、判据与防护。连线表示归属，不是时间线，也不赋予传统攻击树的 AND/OR 逻辑；未证实的分支不当作漏洞数量。}
-\Topic{跨事件关联分析}{一次业务会循环或跨分支，多个事件也可能共享状态、密钥和观察者。记录发生顺序及前后引用，分别报告错误产生、被拒绝、被接受和实际效果。同一根因跨多个事件出现时关联记录；全部单项通过也不直接推出整体安全。}
-\Source{AP2 核验责任和状态要求 [P1–P5]；分解与组合方法 [S6]；具体模板为本文分析约定}
+\Topic{有向对象模型}{将部署记为有向多重图 $G=(V,E)$，其中 $V$ 为节点集合，
+$e=(u,v,m,c)\in E$ 表示从节点 $u$ 到节点 $v$、经通道 $c$ 传递消息类型 $m$。
+请求、响应、回执、通知与状态读写分别建模；同一对节点之间可存在多条不同的逻辑路径。}
+\Topic{范围划分}{业务层覆盖授权、结账、凭据交付、支付与回执；智能体层覆盖推理、工具、事件和委派；
+基础设施层覆盖身份、密钥、存储、网关、宿主和构建来源。节点内部若存在独立权限或密钥边界，也应继续拆分。}
+\Topic{记录要求}{每条路径至少记录发送方、接收方、消息内容、保护方式与验证责任；
+每个节点至少记录持有数据、可用密钥、可调用权限与依赖状态。
+图形的角色分组用于阅读，安全检查仍逐节点、逐方向、逐消息类型进行。}
+\Source{AP2 角色、流程、授权及实现考虑 [P1, P2, P4, P5]；部署扩展为本文的分析范围}
+
 \clearpage
-\ChapterStart{08}{逐事件场景分析}
-\PageTitle{1}{08.1}{任务委托与授权}{任务要求与授权确认}
-本业务先接收任务，再形成、展示和确认授权内容。四个事件的接收处理也属于分析对象，例如 SA 理解任务、TS 生成展示及处理确认。用户正常表达有歧义，属于自身非对抗性场景；恶意角色有意利用同一歧义，则另建主动场景。
+\PageTitle{03}{对手能力}{对象位置与主动、被动是两条独立轴}
+\textbf{被动对手保持所建模协议行为，利用可获得的信息进行观察、保留或关联；主动对手能够偏离协议行为。}
+对手控制一个节点，并不自动意味着控制其所有相邻节点或所有传输通道。
 
 \begin{center}
-\begin{tikzpicture}[x=1cm,y=1cm,
-ev/.style={box,draw=blue!65,fill=white,minimum height=1.5cm,inner sep=4pt,font=\sffamily\fontsize{8.8}{11.4}\selectfont},
-leaf/.style={box,minimum height=1.5cm,inner sep=4pt,font=\sffamily\fontsize{8.6}{11.4}\selectfont}]
-\path[use as bounding box] (0,.15) rectangle (17.2,9.9);
-\node[safe,text width=7.5cm,minimum height=.75cm,font=\sffamily\bfseries\fontsize{11}{14}\selectfont] (root) at (8.6,9.35) {任务委托与授权：要求与确认};
-\draw[draw=blue,line width=.75pt] (root.south)--(8.6,8.6);
-\draw[draw=blue,line width=.75pt] (2.15,8.6)--(15.05,8.6);
-% EVENT TR
-\node[ev,text width=3.0cm] (ev0) at (2.15,7.5) {\textbf{任务要求\\\mbox{TR}}\\U$\to$SA};
-\draw[arrow] (2.15,8.6)--(ev0.north);
-\draw[draw=blue,line width=.65pt] (ev0.south)--(2.15,6.57)--(0.16999999999999993,6.57)--(0.16999999999999993,1.25);
-\node[leaf,fill=wash,draw=blue!50,text width=3.0cm] (ev0t0) at (2.15,5.5) {\textbf{自身非对抗性}\\[3pt]歧义未消除\\理解发生偏差};
-\draw[arrow,line width=.65pt] (0.16999999999999993,5.5)--(ev0t0.west);
-\node[leaf,fill=greenwash,draw=teal!60,text width=3.0cm] (ev0t1) at (2.15,3.38) {\textbf{被动}\\[3pt]从任务内容\\推断用户偏好};
-\draw[arrow,line width=.65pt] (0.16999999999999993,3.38)--(ev0t1.west);
-\node[leaf,fill=riskwash,draw=risk!60,text width=3.0cm] (ev0t2) at (2.15,1.25) {\textbf{主动}\\[3pt]伪造用户要求\\诱导扩大任务};
-\draw[arrow,line width=.65pt] (0.16999999999999993,1.25)--(ev0t2.west);
-% EVENT AR
-\node[ev,text width=3.0cm] (ev1) at (6.45,7.5) {\textbf{授权请求\\\mbox{AR}}\\SA$\to$TS};
-\draw[arrow] (6.45,8.6)--(ev1.north);
-\draw[draw=blue,line width=.65pt] (ev1.south)--(6.45,6.57)--(4.470000000000001,6.57)--(4.470000000000001,1.25);
-\node[leaf,fill=wash,draw=blue!50,text width=3.0cm] (ev1t0) at (6.45,5.5) {\textbf{自身非对抗性}\\[3pt]约束漏写\\预算单位写错};
-\draw[arrow,line width=.65pt] (4.470000000000001,5.5)--(ev1t0.west);
-\node[leaf,fill=greenwash,draw=teal!60,text width=3.0cm] (ev1t1) at (6.45,3.38) {\textbf{被动}\\[3pt]从授权范围\\关联用户任务};
-\draw[arrow,line width=.65pt] (4.470000000000001,3.38)--(ev1t1.west);
-\node[leaf,fill=riskwash,draw=risk!60,text width=3.0cm] (ev1t2) at (6.45,1.25) {\textbf{主动}\\[3pt]夹带额外权限\\替换待确认内容};
-\draw[arrow,line width=.65pt] (4.470000000000001,1.25)--(ev1t2.west);
-% EVENT AD
-\node[ev,text width=3.0cm] (ev2) at (10.75,7.5) {\textbf{授权展示\\\mbox{AD}}\\TS$\to$U};
-\draw[arrow] (10.75,8.6)--(ev2.north);
-\draw[draw=blue,line width=.65pt] (ev2.south)--(10.75,6.57)--(8.77,6.57)--(8.77,1.25);
-\node[leaf,fill=wash,draw=blue!50,text width=3.0cm] (ev2t0) at (10.75,5.5) {\textbf{自身非对抗性}\\[3pt]展示遗漏\\含义表达不清};
-\draw[arrow,line width=.65pt] (8.77,5.5)--(ev2t0.west);
-\node[leaf,fill=greenwash,draw=teal!60,text width=3.0cm] (ev2t1) at (10.75,3.38) {\textbf{被动}\\[3pt]观察展示内容\\识别敏感需求};
-\draw[arrow,line width=.65pt] (8.77,3.38)--(ev2t1.west);
-\node[leaf,fill=riskwash,draw=risk!60,text width=3.0cm] (ev2t2) at (10.75,1.25) {\textbf{主动}\\[3pt]遮蔽重要限制\\展示内容掉包};
-\draw[arrow,line width=.65pt] (8.77,1.25)--(ev2t2.west);
-% EVENT UC
-\node[ev,text width=3.0cm] (ev3) at (15.05,7.5) {\textbf{确认反馈\\\mbox{UC}}\\U$\to$TS};
-\draw[arrow] (15.05,8.6)--(ev3.north);
-\draw[draw=blue,line width=.65pt] (ev3.south)--(15.05,6.57)--(13.07,6.57)--(13.07,1.25);
-\node[leaf,fill=wash,draw=blue!50,text width=3.0cm] (ev3t0) at (15.05,5.5) {\textbf{自身非对抗性}\\[3pt]误操作\\确认会话错配};
-\draw[arrow,line width=.65pt] (13.07,5.5)--(ev3t0.west);
-\node[leaf,fill=greenwash,draw=teal!60,text width=3.0cm] (ev3t1) at (15.05,3.38) {\textbf{被动}\\[3pt]关联确认时序\\与其他行为};
-\draw[arrow,line width=.65pt] (13.07,3.38)--(ev3t1.west);
-\node[leaf,fill=riskwash,draw=risk!60,text width=3.0cm] (ev3t2) at (15.05,1.25) {\textbf{主动}\\[3pt]伪造确认\\重放旧确认};
-\draw[arrow,line width=.65pt] (13.07,1.25)--(ev3t2.west);
+\begin{tikzpicture}[x=1cm,y=1cm]
+\path[use as bounding box] (0,0) rectangle (17.2,10.8);
+\node[heading] at (.25,10.45) {被动：观察与推断};
+\node[heading,text=risk] at (9.0,10.45) {主动：改变行为或消息};
+\draw[frame,fill=wash!55] (.1,5.45) rectangle (8.35,9.95);
+\draw[frame,fill=riskwash!55] (8.85,5.45) rectangle (17.1,9.95);
+\draw[frame,fill=wash!55] (.1,.35) rectangle (8.35,4.95);
+\draw[frame,fill=riskwash!55] (8.85,.35) rectangle (17.1,4.95);
+\node[heading] at (.45,9.5) {node：诚实但好奇};
+\node[role,minimum width=2cm] (pn) at (4.2,8.15) {节点 N};
+\draw[arrow] (1.0,8.15)--(pn);\draw[arrow] (pn)--(7.35,8.15);
+\node[small] at (1.55,8.57) {输入};\node[small] at (6.85,8.57) {输出};
+\draw[observe] (pn.south)--(4.2,6.92);
+\node[small,text width=7cm] at (4.2,6.38) {保持协议行为\\读取已获授权的明文、状态与元数据};
+\node[heading,text=risk] at (9.2,9.5) {node：恶意参与方};
+\node[danger,minimum width=2cm] (an) at (12.95,8.15) {节点 N};
+\draw[arrow] (9.75,8.15)--(an);\draw[attack] (an)--(16.1,8.15);
+\node[small,text=risk] at (15.3,8.62) {可操纵输出};
+\node[small,text width=7cm] at (12.95,6.55) {改变内容、处理规则与状态\\可使用自己合法持有的身份与密钥};
+\node[heading] at (.45,4.5) {transpath：路径观察者};
+\node[box,minimum width=1.25cm] (ps) at (1.6,3.15) {$N_u$};
+\node[box,minimum width=1.25cm] (pr) at (6.8,3.15) {$N_v$};
+\draw[arrow] (ps)--(pr) node[midway,above,tag] {消息传输};
+\draw[observe] (4.2,3.07)--(4.2,2.05);
+\node[small,text width=7cm] at (4.2,1.35) {只观察该路径上可见的信息\\明文是否可见取决于通道与密钥条件};
+\node[heading,text=risk] at (9.2,4.5) {transpath：路径操纵者};
+\node[box,minimum width=1.25cm] (as) at (10.35,3.15) {$N_u$};
+\node[box,minimum width=1.25cm] (ar) at (15.55,3.15) {$N_v$};
+\draw[attack] (as)--(ar);
+\node[danger,minimum width=2.05cm,minimum height=.64cm] at (12.95,3.15) {干预传输};
+\node[small,text width=7cm] at (12.95,1.35) {尝试插入、替换、重放、阻断、延迟与重排\\不默认具有解密或伪造有效签名的能力};
 \end{tikzpicture}
-\FigureCaption{fig:task-confirm}{任务委托与授权：要求与确认的事件与三类场景。一级节点是事件，二级节点是场景类型；框内为待核验例子，不表示攻击已成功。}
+\FigureCaption{fig:adversaries}{四类基础对手能力。主动性描述能否改变系统行为，观察条件描述能够知道什么；两者必须分别说明。}
 \end{center}
 
-\Topic{自身非对抗性：意图与授权偏差}{例如用户说“含运费不超过 500 元”，SA 却把限制写成商品价不超过 500 元。应比较原始要求、澄清记录、授权字段和展示内容。\textbf{意图绑定不明确}先记为待澄清；用户明确改口是要求更新，不能自动视为矛盾或攻击。}
-\Topic{被动与主动：观察与干预能力}{被动者只能使用其获准观察的任务、展示或元数据；能看到内容并不自动构成隐私违规，还须说明禁止推断的目标。主动场景分别注明恶意 SA、被控制的展示组件或可伪造会话的主体，不能把这些能力隐含赋予普通旁观者。}
-\Topic{核验与防护}{保留任务版本与用户确认的对应关系，逐项展示关键限制，并将确认绑定到当前会话和确切内容。签名能保护已经编码的内容，却不能证明自然语言理解正确；无法可靠解释的要求应澄清、拒绝或交回用户。}
-\Source{AP2 授权与用户确认 [P2, P4, P5]；生成式 AI 错误 [S7]}
+\Topic{能力不等于攻击成功}{主动路径对手可以干预传递，但正确的认证、加密与完整性保护会使部分篡改被拒绝。
+恶意节点则可能在保持签名有效的同时生成不真实或具有误导性的内容，因此不能以验签通过替代内容与授权核验。}
+\Topic{组合与串谋}{多个受控节点、多个受控路径可以组成联合对手。
+联合能力包括各方获得的数据、可执行权限以及相互配合的机会；不能仅将单点结论直接外推为多点安全结论。}
+\Topic{必要信任假设}{每项结论应指出仍诚实的授权来源、密钥保护组件、核验器和执行端。
+若保护某项属性所必需的组件全部被控制，就不能继续主张该属性由原有机制保证。}
+\Source{AP2 安全考虑与授权模型 [P2, P3]；TLS 和 JWT 安全边界 [S1, S3]}
+
 \clearpage
-\ContinuePage{08.1}{任务委托与授权}{授权签署与返回}
-按图~\ref{fig:scope} 的返回分支分析。R1 由 TS 返回；若签名由 AP 完成，可包含 AS-Req 和 AS-Res。R2 由 AP 签署后直接通过 MR 返回 SA，不再要求 AP→TS 返回一次。用户密钥直接签署时，也不必经过 AP。
+\PageTitle{04}{观察条件与 C 类风险}{先确定可见信息，再判断泄露与篡改}
+\textbf{观察能力取决于加密终点、字段披露、密钥权限和本地状态。}
+下列四种条件描述不同观察位置，不构成简单的强弱排序；同一部署可同时存在多种条件。
 
 \begin{center}
-\begin{tikzpicture}[x=1cm,y=1cm,
-ev/.style={box,draw=blue!65,fill=white,minimum height=1.5cm,inner sep=4pt,font=\sffamily\fontsize{8.8}{11.4}\selectfont},
-leaf/.style={box,minimum height=1.5cm,inner sep=4pt,font=\sffamily\fontsize{8.6}{11.4}\selectfont}]
-\path[use as bounding box] (0,.15) rectangle (17.2,9.9);
-\node[safe,text width=7.5cm,minimum height=.75cm,font=\sffamily\bfseries\fontsize{11}{14}\selectfont] (root) at (8.6,9.35) {任务委托与授权：签署与返回};
-\draw[draw=blue,line width=.75pt] (root.south)--(8.6,8.6);
-\draw[draw=blue,line width=.75pt] (3.0,8.6)--(14.2,8.6);
-% EVENT AS-Req
-\node[ev,text width=4.0cm] (ev0) at (3.0,7.5) {\textbf{签署请求\\\mbox{AS-Req}}\\TS$\to$AP};
-\draw[arrow] (3.0,8.6)--(ev0.north);
-\draw[draw=blue,line width=.65pt] (ev0.south)--(3.0,6.57)--(0.41999999999999993,6.57)--(0.41999999999999993,1.25);
-\node[leaf,fill=wash,draw=blue!50,text width=4.0cm] (ev0t0) at (3.0,5.5) {\textbf{自身非对抗性}\\[3pt]请求未对应\\刚确认的内容};
-\draw[arrow,line width=.65pt] (0.41999999999999993,5.5)--(ev0t0.west);
-\node[leaf,fill=greenwash,draw=teal!60,text width=4.0cm] (ev0t1) at (3.0,3.38) {\textbf{被动}\\[3pt]关联账户\\与授权任务};
-\draw[arrow,line width=.65pt] (0.41999999999999993,3.38)--(ev0t1.west);
-\node[leaf,fill=riskwash,draw=risk!60,text width=4.0cm] (ev0t2) at (3.0,1.25) {\textbf{主动}\\[3pt]替换签署内容\\借接口越权签名};
-\draw[arrow,line width=.65pt] (0.41999999999999993,1.25)--(ev0t2.west);
-% EVENT AS-Res
-\node[ev,text width=4.0cm] (ev1) at (8.6,7.5) {\textbf{签署响应\\\mbox{AS-Res}}\\AP$\to$TS};
-\draw[arrow] (8.6,8.6)--(ev1.north);
-\draw[draw=blue,line width=.65pt] (ev1.south)--(8.6,6.57)--(6.02,6.57)--(6.02,1.25);
-\node[leaf,fill=wash,draw=blue!50,text width=4.0cm] (ev1t0) at (8.6,5.5) {\textbf{自身非对抗性}\\[3pt]签错内容或密钥\\结果会话错配};
-\draw[arrow,line width=.65pt] (6.02,5.5)--(ev1t0.west);
-\node[leaf,fill=greenwash,draw=teal!60,text width=4.0cm] (ev1t1) at (8.6,3.38) {\textbf{被动}\\[3pt]从签发记录\\关联多次授权};
-\draw[arrow,line width=.65pt] (6.02,3.38)--(ev1t1.west);
-\node[leaf,fill=riskwash,draw=risk!60,text width=4.0cm] (ev1t2) at (8.6,1.25) {\textbf{主动}\\[3pt]伪造签署结果\\重放旧授权};
-\draw[arrow,line width=.65pt] (6.02,1.25)--(ev1t2.west);
-% EVENT MR
-\node[ev,text width=4.0cm] (ev2) at (14.2,7.5) {\textbf{授权返回\\\mbox{MR}}\\TS/AP$\to$SA};
-\draw[arrow] (14.2,8.6)--(ev2.north);
-\draw[draw=blue,line width=.65pt] (ev2.south)--(14.2,6.57)--(11.62,6.57)--(11.62,1.25);
-\node[leaf,fill=wash,draw=blue!50,text width=4.0cm] (ev2t0) at (14.2,5.5) {\textbf{自身非对抗性}\\[3pt]返回错误任务\\遗漏必要授权};
-\draw[arrow,line width=.65pt] (11.62,5.5)--(ev2t0.west);
-\node[leaf,fill=greenwash,draw=teal!60,text width=4.0cm] (ev2t1) at (14.2,3.38) {\textbf{被动}\\[3pt]关联授权标识\\与后续交易};
-\draw[arrow,line width=.65pt] (11.62,3.38)--(ev2t1.west);
-\node[leaf,fill=riskwash,draw=risk!60,text width=4.0cm] (ev2t2) at (14.2,1.25) {\textbf{主动}\\[3pt]替换返回凭证\\盗用其他授权};
-\draw[arrow,line width=.65pt] (11.62,1.25)--(ev2t2.west);
+\begin{tikzpicture}[x=1cm,y=1cm]
+\path[use as bounding box] (0,0) rectangle (17.2,12.1);
+\foreach \y in {9.1,6.1,3.1,.1}
+ \draw[frame,fill=wash!55] (.1,\y) rectangle (17.1,\y+2.8);
+\node[heading] at (.4,11.5) {O1\quad 受保护的传输路径};
+\node[box,minimum width=1cm] (e11) at (1.15,10.25) {端点};
+\node[box,minimum width=1cm] (e12) at (5.75,10.25) {端点};
+\draw[arrow] (e11)--(e12);
+\node[safe,minimum height=.58cm,minimum width=1.85cm] at (3.45,10.25) {密文};
+\node[small,text=risk] at (3.45,9.55) {路径观察};
+\node[anchor=west,align=left,text width=9.35cm] at (7.15,10.35)
+ {可见：网络端点、长度、时序等残留元数据。\\[4pt]
+  正确加密的应用明文不能由纯路径观察直接获得。};
+\node[heading] at (.4,8.5) {O2\quad 未获保密保护的路径};
+\node[box,minimum width=1cm] (e21) at (1.15,7.25) {端点};
+\node[box,minimum width=1cm] (e22) at (5.75,7.25) {端点};
+\draw[arrow] (e21)--(e22);
+\node[danger,minimum height=.58cm,minimum width=1.85cm] at (3.45,7.25) {明文};
+\node[small,text=risk] at (3.45,6.55) {路径观察};
+\node[anchor=west,align=left,text width=9.35cm] at (7.15,7.35)
+ {可见：该路径实际传输的内容与元数据。\\[4pt]
+  内容即使附有签名，也不因此获得机密性。};
+\node[heading] at (.4,5.5) {O3\quad 在中间节点终止加密};
+\node[box,minimum width=.95cm] (e31) at (1.05,4.25) {上游};
+\node[danger,minimum width=1.5cm] (e32) at (3.45,4.25) {终止代理};
+\node[box,minimum width=.95cm] (e33) at (5.85,4.25) {下游};
+\draw[arrow] (e31)--(e32) node[midway,above,small] {TLS};
+\draw[arrow] (e32)--(e33) node[midway,above,small] {TLS};
+\node[small,text=risk] at (3.45,3.5) {节点可读明文};
+\node[anchor=west,align=left,text width=9.35cm] at (7.15,4.35)
+ {代理能读取其终止层解密后的内容。\\[4pt]
+  这是节点威胁；分段加密不等于应用层端到端保密。};
+\node[heading] at (.4,2.5) {O4\quad 应用端点及本地状态};
+\node[danger,text width=4.75cm,minimum height=.85cm] at (3.45,1.25)
+ {获授予的数据视图 / 状态};
+\node[anchor=west,align=left,text width=9.35cm] at (7.15,1.35)
+ {可见：合法获得的明文及本地可访问状态。\\[4pt]
+  密钥是否可见另由隔离和权限决定；诚实执行也可能伴随隐私推断。};
 \end{tikzpicture}
-\FigureCaption{fig:sign-return}{任务委托与授权：签署与返回的事件与三类场景。一级节点是事件，二级节点是场景类型；框内为待核验例子，不表示攻击已成功。}
+\FigureCaption{fig:views}{观察位置决定信息可见性。密文传输、节点解密与端点持有数据是不同的安全条件，不能合并成笼统的“路径泄露”。}
 \end{center}
 
-\Topic{自身非对抗性：授权内容不一致}{核对用户确认内容、提交签署的内容、最终 Mandate 内容和 SA 收到的内容，确认它们属于同一任务与授权版本。检查签发方、持有密钥、约束及两类 Mandate 的绑定；签名成功不代表这条对应关系已经正确。}
-\Topic{被动与主动：签署权限与观察视图}{AP 能保留哪些签发记录、能否跨任务关联，属于被动场景的视图约束。调用受限签名接口、替换请求、控制签署密钥属于不同的主动能力。若模型预设签署方诚实且密钥受保护，就不能同时把任意伪造签名当作已允许的攻击。}
-\Topic{核验与防护}{签名服务只接受经确认且绑定会话的内容；Agent 不应绕过 TS 的用户确认调用用户或 AP 根签署密钥。接收方验证签发者、授权链与上下文。开放授权约束后续选择；关闭授权绑定具体交易，二者不是“有签名即可互换”。}
-\Source{AP2 Mandate Delegation、Trusted Agent Provider 及授权核验 [P2, P4, P5]；JWT 与 SD-JWT [S2, S3]}
+\Topic{C：传输与会话}{主动威胁包括身份冒用、通道降级、消息干预与会话混淆；其可行性受认证和完整性校验限制。
+连接层的完整性保护不替代应用层的授权检查、请求新鲜性、业务去重与状态一致性。
+丢弃、延迟和流量分析也不会仅因内容加密而消失。\DocRef{S1}}
+\Topic{三种机制的边界}{加密限制未授权读取；签名验证来源和内容完整性；选择性披露减少交给接收方的字段。
+三者不能相互替代，也不能自动阻止接收方保存、串谋或关联已经获得的信息。\DocRef{P3, S1, S2}}
+\Source{AP2 安全与隐私考虑 [P3]；TLS 1.3、SD-JWT 和 JWT 安全建议 [S1--S3]}
+
 \clearpage
-\PageTitle{1}{08.2}{商品/服务选择与结账}{商品选择与结账处理}
-本页以用户不在场（HNP）的购物流程为主：SA 获取商品信息、选择商品，收到商户签署的结账对象 \mbox{CheckoutJWT}，再用适合的开放授权生成关闭授权。购物查询和报价返回可重复发生；用户在场（HP）时，具体交易的确认与签署回到业务一。
+\PageTitle{05}{A / B 类风险}{授权语义与智能体行为分别受约束}
+\textbf{签名保护已表达的内容，不能证明内容忠实于用户意图。}
+授权形成过程需要保证来源、表达与确认的一致性；运行过程需要防止外部内容获得本不应拥有的指令权限。
 
 \begin{center}
-\begin{tikzpicture}[x=1cm,y=1cm,
-ev/.style={box,draw=blue!65,fill=white,minimum height=1.5cm,inner sep=4pt,font=\sffamily\fontsize{8.8}{11.4}\selectfont},
-leaf/.style={box,minimum height=1.5cm,inner sep=4pt,font=\sffamily\fontsize{8.6}{11.4}\selectfont}]
-\path[use as bounding box] (0,.15) rectangle (17.2,9.9);
-\node[safe,text width=7.5cm,minimum height=.75cm,font=\sffamily\bfseries\fontsize{11}{14}\selectfont] (root) at (8.6,9.35) {商品/服务选择与结账};
-\draw[draw=blue,line width=.75pt] (root.south)--(8.6,8.6);
-\draw[draw=blue,line width=.75pt] (1.72,8.6)--(15.48,8.6);
-% EVENT CO-Query
-\node[ev,text width=2.35cm] (ev0) at (1.72,7.5) {\textbf{购物查询\\\mbox{CO-Query}}\\SA$\to$M};
-\draw[arrow] (1.72,8.6)--(ev0.north);
-\draw[draw=blue,line width=.65pt] (ev0.south)--(1.72,6.57)--(0.1399999999999999,6.57)--(0.1399999999999999,1.25);
-\node[leaf,fill=wash,draw=blue!50,text width=2.35cm] (ev0t0) at (1.72,5.5) {\textbf{自身非对抗性}\\[3pt]需求提取错\\查询对象错};
-\draw[arrow,line width=.65pt] (0.1399999999999999,5.5)--(ev0t0.west);
-\node[leaf,fill=greenwash,draw=teal!60,text width=2.35cm] (ev0t1) at (1.72,3.38) {\textbf{被动}\\[3pt]从查询推断\\预算与偏好};
-\draw[arrow,line width=.65pt] (0.1399999999999999,3.38)--(ev0t1.west);
-\node[leaf,fill=riskwash,draw=risk!60,text width=2.35cm] (ev0t2) at (1.72,1.25) {\textbf{主动}\\[3pt]诱导发送\\敏感任务信息};
-\draw[arrow,line width=.65pt] (0.1399999999999999,1.25)--(ev0t2.west);
-% EVENT CO-Offer
-\node[ev,text width=2.35cm] (ev1) at (5.16,7.5) {\textbf{商品与报价返回\\\mbox{CO-Offer}}\\M$\to$SA};
-\draw[arrow] (5.16,8.6)--(ev1.north);
-\draw[draw=blue,line width=.65pt] (ev1.south)--(5.16,6.57)--(3.58,6.57)--(3.58,1.25);
-\node[leaf,fill=wash,draw=blue!50,text width=2.35cm] (ev1t0) at (5.16,5.5) {\textbf{自身非对抗性}\\[3pt]误读退货条件\\事实判断错误};
-\draw[arrow,line width=.65pt] (3.58,5.5)--(ev1t0.west);
-\node[leaf,fill=greenwash,draw=teal!60,text width=2.35cm] (ev1t1) at (5.16,3.38) {\textbf{被动}\\[3pt]关联报价反馈\\推断选择偏好};
-\draw[arrow,line width=.65pt] (3.58,3.38)--(ev1t1.west);
-\node[leaf,fill=riskwash,draw=risk!60,text width=2.35cm] (ev1t2) at (5.16,1.25) {\textbf{主动}\\[3pt]恶意商品文本\\提示注入};
-\draw[arrow,line width=.65pt] (3.58,1.25)--(ev1t2.west);
-% EVENT CO-Req
-\node[ev,text width=2.35cm] (ev2) at (8.6,7.5) {\textbf{结账请求\\\mbox{CO-Req}}\\SA$\to$M};
-\draw[arrow] (8.6,8.6)--(ev2.north);
-\draw[draw=blue,line width=.65pt] (ev2.south)--(8.6,6.57)--(7.02,6.57)--(7.02,1.25);
-\node[leaf,fill=wash,draw=blue!50,text width=2.35cm] (ev2t0) at (8.6,5.5) {\textbf{自身非对抗性}\\[3pt]数量或地址错\\选择违反要求};
-\draw[arrow,line width=.65pt] (7.02,5.5)--(ev2t0.west);
-\node[leaf,fill=greenwash,draw=teal!60,text width=2.35cm] (ev2t1) at (8.6,3.38) {\textbf{被动}\\[3pt]从购物组合\\识别用户任务};
-\draw[arrow,line width=.65pt] (7.02,3.38)--(ev2t1.west);
-\node[leaf,fill=riskwash,draw=risk!60,text width=2.35cm] (ev2t2) at (8.6,1.25) {\textbf{主动}\\[3pt]替换购买项\\操纵收货信息};
-\draw[arrow,line width=.65pt] (7.02,1.25)--(ev2t2.west);
-% EVENT CO-Obj
-\node[ev,text width=2.35cm] (ev3) at (12.04,7.5) {\textbf{结账对象返回\\\mbox{CO-Obj}}\\M$\to$SA};
-\draw[arrow] (12.04,8.6)--(ev3.north);
-\draw[draw=blue,line width=.65pt] (ev3.south)--(12.04,6.57)--(10.459999999999999,6.57)--(10.459999999999999,1.25);
-\node[leaf,fill=wash,draw=blue!50,text width=2.35cm] (ev3t0) at (12.04,5.5) {\textbf{自身非对抗性}\\[3pt]报价与购物车\\内容不一致};
-\draw[arrow,line width=.65pt] (10.459999999999999,5.5)--(ev3t0.west);
-\node[leaf,fill=greenwash,draw=teal!60,text width=2.35cm] (ev3t1) at (12.04,3.38) {\textbf{被动}\\[3pt]从交易字段\\关联其他记录};
-\draw[arrow,line width=.65pt] (10.459999999999999,3.38)--(ev3t1.west);
-\node[leaf,fill=riskwash,draw=risk!60,text width=2.35cm] (ev3t2) at (12.04,1.25) {\textbf{主动}\\[3pt]伪造交易对象\\混用旧购物车};
-\draw[arrow,line width=.65pt] (10.459999999999999,1.25)--(ev3t2.west);
-% EVENT CM
-\node[ev,text width=2.35cm] (ev4) at (15.48,7.5) {\textbf{关闭授权生成\\\mbox{CM}}\\SA 内部};
-\draw[arrow] (15.48,8.6)--(ev4.north);
-\draw[draw=blue,line width=.65pt] (ev4.south)--(15.48,6.57)--(13.9,6.57)--(13.9,1.25);
-\node[leaf,fill=wash,draw=blue!50,text width=2.35cm] (ev4t0) at (15.48,5.5) {\textbf{自身非对抗性}\\[3pt]选错开放授权\\绑定错误交易};
-\draw[arrow,line width=.65pt] (13.9,5.5)--(ev4t0.west);
-\node[leaf,fill=greenwash,draw=teal!60,text width=2.35cm] (ev4t1) at (15.48,3.38) {\textbf{被动}\\[3pt]从本地视图\\关联多项任务};
-\draw[arrow,line width=.65pt] (13.9,3.38)--(ev4t1.west);
-\node[leaf,fill=riskwash,draw=risk!60,text width=2.35cm] (ev4t2) at (15.48,1.25) {\textbf{主动}\\[3pt]恶意 SA 构造\\超范围授权};
-\draw[arrow,line width=.65pt] (13.9,1.25)--(ev4t2.west);
+\begin{tikzpicture}[x=1cm,y=1cm]
+\path[use as bounding box] (0,0) rectangle (17.2,10.3);
+\node[heading] at (.2,9.9) {A\quad 从用户要求到可核验授权};
+\node[role,text width=2.65cm,minimum height=1.1cm] (intent) at (1.65,8.5) {用户要求\\意图与限制};
+\node[role,text width=2.65cm,minimum height=1.1cm] (constraint) at (5.65,8.5) {结构化约束\\明确可判定条件};
+\node[safe,text width=2.65cm,minimum height=1.1cm] (confirm) at (9.65,8.5) {可信确认\\展示与签署一致};
+\node[safe,text width=2.65cm,minimum height=1.1cm] (mandate) at (13.65,8.5) {开放授权\\约束与密钥绑定};
+\draw[arrow] (intent)--(constraint);\draw[arrow] (constraint)--(confirm);\draw[proof] (confirm)--(mandate);
+\node[small,text width=16cm,text=muted] at (8.6,7.15)
+ {语义表达是否充分，必须单独评估；密码学只约束已编码并绑定的内容。};
+\draw[draw=line] (.25,6.55)--(16.95,6.55);
+\node[heading] at (.2,6.1) {B\quad 从外部内容到受限执行};
+\draw[frame,fill=wash!60] (3.3,2.65) rectangle (9.85,5.45);
+\draw[boundary,fill=greenwash!55] (10.25,.4) rectangle (17.05,5.45);
+\node[small,text=muted] at (6.58,5.1) {生成与决策区域};
+\node[small,text=teal] at (13.65,5.1) {独立核验与执行区域};
+\node[danger,text width=2.1cm,minimum height=1.05cm] (input) at (1.4,4.0) {外部输入\\不可信内容};
+\node[role,text width=2.1cm,minimum width=0pt,minimum height=1.05cm] (agent) at (4.95,4.0) {Agent\\推理与计划};
+\node[role,text width=2.1cm,minimum width=0pt,minimum height=1.05cm] (action) at (8.25,4.0) {候选行动\\尚未获准};
+\node[safe,text width=2.1cm,minimum height=1.05cm] (gate) at (11.85,4.0) {确定性核验\\逐项检查约束};
+\node[safe,text width=2.1cm,minimum height=1.05cm] (exec) at (15.55,4.0) {受限执行\\权限 / 对象};
+\draw[attack] (input)--(agent);\draw[arrow] (agent)--(action);\draw[arrow] (action)--(gate);
+\draw[proof] (gate)--(exec) node[midway,above,tag] {通过};
+\node[danger,text width=2.1cm,minimum height=.73cm] (reject) at (11.85,1.6) {拒绝 / 中止};
+\draw[attack] (gate)--(reject) node[midway,right,tag] {失败或未知};
+\draw[proof] (mandate.east)--(16.75,8.5)--(16.75,5.8)--(11.85,5.8)--(gate.north);
+\node[tag,text=teal] at (14.35,5.8) {约束依据};
+\node[small,align=left,text width=5.8cm,text=muted] at (5.85,1.55)
+ {输入中的文本、描述与返回值\\不能直接成为授权来源。};
 \end{tikzpicture}
-\FigureCaption{fig:shopping-checkout}{商品/服务选择与结账的事件与三类场景。一级节点是事件，二级节点是场景类型；框内为待核验例子，不表示攻击已成功。}
+\FigureCaption{fig:semantics}{授权形成与行为执行的两道边界。核验器只能强制实施已明确定义的规则；未被形式化的语义要求仍需独立处理。图中的执行隔离是部署要求，不由协议格式自动产生。}
 \end{center}
 
-\Topic{自身非对抗性：商品信息理解错误}{诚实商户说明“七天退货、运费自理”，SA 却理解成免费退货，是 CO-Offer 事件中的理解错误。应比较原文、推理所用上下文、选择和工具参数；基础模型、上下文整理和程序转换都可能是原因，不能一概归因于 LLM。}
-\Topic{被动与主动：信息推断与决策干预}{被动商户从正常查询、报价响应和订单形成观察视图。主动商户可能在商品内容中植入指令，恶意 SA 也可能自行提交越权交易。前者是输入影响决策，后者是受托节点偏离授权；各自说明可控制字段和预期后果。}
-\Topic{核验与防护}{将外部商品信息作为数据处理，并在结账时确定性检查当前购物车、交易哈希、父授权与约束。区分错误选择、越权授权生成、下游接受和真实支付四种结果；下游拒绝可以限制后果，但不能据此说上游理解完全正确。}
-\Source{AP2 流程、授权关闭及 Manipulated Discovery [P1–P4]；提示注入与错误生成 [S4, S7]}
+\Topic{A：授权来源与意图一致性}{风险包括授权内容替换、确认界面与签署内容不一致、身份或授权来源混淆，
+以及约束遗漏造成的权限扩大。被动观察还可能暴露用户偏好、授权范围与身份关联。
+需核对“要求、展示、签署、执行”的一致性，并保护根签名器。\DocRef{P1, P2}}
+\Topic{B：外部内容与智能体语义}{恶意内容源、模型、工具或被污染的记忆可影响智能体对指令、数据和权限的判断，
+使其生成越权计划或不当调用。即使输入来自已认证主体，也不能因此将其视为用户授权。
+提示注入检测不能作为唯一执行屏障。\DocRef{P3, S4}}
+\Topic{核验要求}{可信交互面须由非智能体逻辑实现，确认内容与签名请求应保持绑定；开放授权中的既有值不能被关闭授权改写；
+约束必须由确定性代码核验，未知约束按失败处理。
+核验器本身若被控制，其保护结论不再成立。\DocRef{P1, P2}}
+\Source{AP2 规范、授权与安全考虑 [P1--P3]；OWASP 提示注入说明 [S4]}
+
 \clearpage
-\PageTitle{1}{08.3}{支付凭据获取}{C1：平台转交}
-C1 是图~\ref{fig:scope} 的部署分支：SA→TS→CP→TS→SA。它替代 C2 的直接 PAC 往返，CP 的核验职责及适用的 CX 交互仍保留。用户确认与转交处理均归于可信平台 TS，作为同一对象分析。
+\PageTitle{06}{D / E 类风险}{凭证关联正确，还需要交易状态正确}
+\textbf{密码学绑定回答“谁授权了哪些内容”；状态控制回答“该授权当前是否仍可使用”。}
+前者不自动保证跨请求、跨节点和跨时间的一致执行。
 
 \begin{center}
-\begin{tikzpicture}[x=1cm,y=1cm,
-ev/.style={box,draw=blue!65,fill=white,minimum height=1.5cm,inner sep=4pt,font=\sffamily\fontsize{8.8}{11.4}\selectfont},
-leaf/.style={box,minimum height=1.5cm,inner sep=4pt,font=\sffamily\fontsize{8.6}{11.4}\selectfont}]
-\path[use as bounding box] (0,.15) rectangle (17.2,9.9);
-\node[safe,text width=7.5cm,minimum height=.75cm,font=\sffamily\bfseries\fontsize{11}{14}\selectfont] (root) at (8.6,9.35) {支付凭据获取：C1 平台转交};
-\draw[draw=blue,line width=.75pt] (root.south)--(8.6,8.6);
-\draw[draw=blue,line width=.75pt] (2.15,8.6)--(15.05,8.6);
-% EVENT PX-Sub
-\node[ev,text width=3.0cm] (ev0) at (2.15,7.5) {\textbf{授权转交\\\mbox{PX-Sub}}\\SA$\to$TS};
-\draw[arrow] (2.15,8.6)--(ev0.north);
-\draw[draw=blue,line width=.65pt] (ev0.south)--(2.15,6.57)--(0.16999999999999993,6.57)--(0.16999999999999993,1.25);
-\node[leaf,fill=wash,draw=blue!50,text width=3.0cm] (ev0t0) at (2.15,5.5) {\textbf{自身非对抗性}\\[3pt]账户或任务\\映射错误};
-\draw[arrow,line width=.65pt] (0.16999999999999993,5.5)--(ev0t0.west);
-\node[leaf,fill=greenwash,draw=teal!60,text width=3.0cm] (ev0t1) at (2.15,3.38) {\textbf{被动}\\[3pt]增加平台可见\\授权与任务记录};
-\draw[arrow,line width=.65pt] (0.16999999999999993,3.38)--(ev0t1.west);
-\node[leaf,fill=riskwash,draw=risk!60,text width=3.0cm] (ev0t2) at (2.15,1.25) {\textbf{主动}\\[3pt]替换待转交授权\\冒用用户会话};
-\draw[arrow,line width=.65pt] (0.16999999999999993,1.25)--(ev0t2.west);
-% EVENT PB-Sub
-\node[ev,text width=3.0cm] (ev1) at (6.45,7.5) {\textbf{后台授权转交\\\mbox{PB-Sub}}\\TS$\to$CP};
-\draw[arrow] (6.45,8.6)--(ev1.north);
-\draw[draw=blue,line width=.65pt] (ev1.south)--(6.45,6.57)--(4.470000000000001,6.57)--(4.470000000000001,1.25);
-\node[leaf,fill=wash,draw=blue!50,text width=3.0cm] (ev1t0) at (6.45,5.5) {\textbf{自身非对抗性}\\[3pt]转发字段丢失\\路由对象错误};
-\draw[arrow,line width=.65pt] (4.470000000000001,5.5)--(ev1t0.west);
-\node[leaf,fill=greenwash,draw=teal!60,text width=3.0cm] (ev1t1) at (6.45,3.38) {\textbf{被动}\\[3pt]联合前后台记录\\关联用户交易};
-\draw[arrow,line width=.65pt] (4.470000000000001,3.38)--(ev1t1.west);
-\node[leaf,fill=riskwash,draw=risk!60,text width=3.0cm] (ev1t2) at (6.45,1.25) {\textbf{主动}\\[3pt]篡改转发内容\\绕过接口权限};
-\draw[arrow,line width=.65pt] (4.470000000000001,1.25)--(ev1t2.west);
-% EVENT PB-Res
-\node[ev,text width=3.0cm] (ev2) at (10.75,7.5) {\textbf{后台凭据响应\\\mbox{PB-Res}}\\CP$\to$TS};
-\draw[arrow] (10.75,8.6)--(ev2.north);
-\draw[draw=blue,line width=.65pt] (ev2.south)--(10.75,6.57)--(8.77,6.57)--(8.77,1.25);
-\node[leaf,fill=wash,draw=blue!50,text width=3.0cm] (ev2t0) at (10.75,5.5) {\textbf{自身非对抗性}\\[3pt]结果会话错配\\异常处理遗漏};
-\draw[arrow,line width=.65pt] (8.77,5.5)--(ev2t0.west);
-\node[leaf,fill=greenwash,draw=teal!60,text width=3.0cm] (ev2t1) at (10.75,3.38) {\textbf{被动}\\[3pt]平台保留凭据\\与签发记录};
-\draw[arrow,line width=.65pt] (8.77,3.38)--(ev2t1.west);
-\node[leaf,fill=riskwash,draw=risk!60,text width=3.0cm] (ev2t2) at (10.75,1.25) {\textbf{主动}\\[3pt]截取返回凭据\\重放后台结果};
-\draw[arrow,line width=.65pt] (8.77,1.25)--(ev2t2.west);
-% EVENT PX-Res
-\node[ev,text width=3.0cm] (ev3) at (15.05,7.5) {\textbf{凭据转交返回\\\mbox{PX-Res}}\\TS$\to$SA};
-\draw[arrow] (15.05,8.6)--(ev3.north);
-\draw[draw=blue,line width=.65pt] (ev3.south)--(15.05,6.57)--(13.07,6.57)--(13.07,1.25);
-\node[leaf,fill=wash,draw=blue!50,text width=3.0cm] (ev3t0) at (15.05,5.5) {\textbf{自身非对抗性}\\[3pt]返回给错误任务\\缓存内容过期};
-\draw[arrow,line width=.65pt] (13.07,5.5)--(ev3t0.west);
-\node[leaf,fill=greenwash,draw=teal!60,text width=3.0cm] (ev3t1) at (15.05,3.38) {\textbf{被动}\\[3pt]关联前后接口\\还原使用轨迹};
-\draw[arrow,line width=.65pt] (13.07,3.38)--(ev3t1.west);
-\node[leaf,fill=riskwash,draw=risk!60,text width=3.0cm] (ev3t2) at (15.05,1.25) {\textbf{主动}\\[3pt]窃取或掉包凭据\\伪装成功结果};
-\draw[arrow,line width=.65pt] (13.07,1.25)--(ev3t2.west);
+\begin{tikzpicture}[x=1cm,y=1cm]
+\path[use as bounding box] (0,0) rectangle (17.2,6.4);
+\node[heading] at (.2,6.05) {D\quad 授权链与交易关联};
+\node[safe,text width=3.05cm,minimum height=1.1cm] (open) at (2.1,4.6) {开放授权\\约束与授权来源};
+\node[role,text width=3.05cm,minimum height=1.1cm] (closed) at (8.6,4.6) {对应的关闭授权\\绑定私钥签署};
+\node[role,text width=3.05cm,minimum height=1.1cm] (checkout) at (15.1,4.6) {商户签署的结账对象\\Checkout JWT};
+\draw[proof] (closed)--(open) node[midway,above,tag] {\Code{sd\_hash}};
+\draw[proof] (closed)--(checkout) node[midway,above,tag] {\Code{checkout\_hash}};
+\node[box,text width=3.05cm] (key) at (2.1,2.0) {获授权 Agent 公钥};
+\node[box,text width=3.05cm] (receipt) at (8.6,2.0) {核验方签署的回执};
+\node[box,text width=3.05cm] (token) at (15.1,2.0) {支付凭据 / token};
+\draw[proof] (open)--(key) node[midway,right,tag] {\Code{cnf}};
+\draw[proof] (receipt)--(closed) node[midway,right,tag] {\Code{reference}};
+\draw[proof,dashed] (token)--(checkout) node[midway,right,tag] {适用范围};
+\draw[proof,dashed] (key.east)--(5.1,2.0)--(5.1,3.45)--(6.5,3.45)--(closed.south west);
+\node[tag] at (5.1,3.45) {验证签名};
+\node[small,text width=16.4cm,text=muted] at (8.6,.5)
+ {实线：声明中的关联\qquad 虚线：需要执行的核验关系};
 \end{tikzpicture}
-\FigureCaption{fig:credential-proxy}{支付凭据获取：C1 平台转交的事件与三类场景。一级节点是事件，二级节点是场景类型；框内为待核验例子，不表示攻击已成功。}
+\FigureCaption{fig:bindings}{凭证关联的抽象结构。结账授权与支付授权分别建链；支付授权经 \Code{transaction\_id} 中的结账哈希关联交易，回执关联对应授权。支付凭据的具体范围绑定取决于支付方式。}
 \end{center}
-
-\Topic{自身非对抗性：转交会话错配}{逐段检查用户、任务、授权、请求和返回凭据是否仍属于同一次业务，特别是转发、缓存和异步返回时的会话映射。确认与转交功能涉及的权限、密钥和日志统一记入 TS 的属性与处理记录。}
-\Topic{被动与主动：转交接口的视图与权限}{被动分析说明平台在转交过程中究竟能看到明文、密文还是元数据，以及能否与既有账户记录联合使用。主动分析才加入替换、截取、伪造和越权转发能力。端到端加密是否存在、终点在哪，应从实际接口验证。}
-\Topic{核验与防护}{保持 Mandate 与 token 的内容和适用范围，绑定每段请求响应及最终接收者；限制中转留存与读取权限。不能用“平台已登录”替代用户授权，也不能把 TS→CP→TS→SA 的短路径当作可以省去 SA 授权提交和 CP 核验。}
-\Source{图~\ref{fig:scope} 的平台转交部署假设；CP 核验要求 [P1, P2]；传输与工具授权 [S1, S5]}
-\clearpage
-\ContinuePage{08.3}{支付凭据获取}{C2：凭据直接交换}
-凭据是能用于后续支付的受限 token 等支付材料，不等同于银行卡本身，也不等同于用户的 Mandate。C2 中 SA 提交 Payment Mandate，CP 核验后返回凭据；CX 是否发生及其实际端点由支付轨道决定。
 
 \begin{center}
-\begin{tikzpicture}[x=1cm,y=1cm,
-ev/.style={box,draw=blue!65,fill=white,minimum height=1.5cm,inner sep=4pt,font=\sffamily\fontsize{8.8}{11.4}\selectfont},
-leaf/.style={box,minimum height=1.5cm,inner sep=4pt,font=\sffamily\fontsize{8.6}{11.4}\selectfont}]
-\path[use as bounding box] (0,.15) rectangle (17.2,9.9);
-\node[safe,text width=7.5cm,minimum height=.75cm,font=\sffamily\bfseries\fontsize{11}{14}\selectfont] (root) at (8.6,9.35) {支付凭据获取：C2 直接交换};
-\draw[draw=blue,line width=.75pt] (root.south)--(8.6,8.6);
-\draw[draw=blue,line width=.75pt] (2.15,8.6)--(15.05,8.6);
-% EVENT PAC-Sub
-\node[ev,text width=3.0cm] (ev0) at (2.15,7.5) {\textbf{支付授权提交\\\mbox{PAC-Sub}}\\SA$\to$CP};
-\draw[arrow] (2.15,8.6)--(ev0.north);
-\draw[draw=blue,line width=.65pt] (ev0.south)--(2.15,6.57)--(0.16999999999999993,6.57)--(0.16999999999999993,1.25);
-\node[leaf,fill=wash,draw=blue!50,text width=3.0cm] (ev0t0) at (2.15,5.5) {\textbf{自身非对抗性}\\[3pt]选错授权链\\必要字段遗漏};
-\draw[arrow,line width=.65pt] (0.16999999999999993,5.5)--(ev0t0.west);
-\node[leaf,fill=greenwash,draw=teal!60,text width=3.0cm] (ev0t1) at (2.15,3.38) {\textbf{被动}\\[3pt]从授权披露\\关联用户任务};
-\draw[arrow,line width=.65pt] (0.16999999999999993,3.38)--(ev0t1.west);
-\node[leaf,fill=riskwash,draw=risk!60,text width=3.0cm] (ev0t2) at (2.15,1.25) {\textbf{主动}\\[3pt]提交伪造凭证\\尝试扩大权限};
-\draw[arrow,line width=.65pt] (0.16999999999999993,1.25)--(ev0t2.west);
-% EVENT CX-Req
-\node[ev,text width=3.0cm] (ev1) at (6.45,7.5) {\textbf{网络凭据申请\\\mbox{CX-Req}}\\CP$\to$Network};
-\draw[arrow] (6.45,8.6)--(ev1.north);
-\draw[draw=blue,line width=.65pt] (ev1.south)--(6.45,6.57)--(4.470000000000001,6.57)--(4.470000000000001,1.25);
-\node[leaf,fill=wash,draw=blue!50,text width=3.0cm] (ev1t0) at (6.45,5.5) {\textbf{自身非对抗性}\\[3pt]金额或对象\\转换不一致};
-\draw[arrow,line width=.65pt] (4.470000000000001,5.5)--(ev1t0.west);
-\node[leaf,fill=greenwash,draw=teal!60,text width=3.0cm] (ev1t1) at (6.45,3.38) {\textbf{被动}\\[3pt]关联申请时序\\与账户记录};
-\draw[arrow,line width=.65pt] (4.470000000000001,3.38)--(ev1t1.west);
-\node[leaf,fill=riskwash,draw=risk!60,text width=3.0cm] (ev1t2) at (6.45,1.25) {\textbf{主动}\\[3pt]替换申请范围\\重放旧请求};
-\draw[arrow,line width=.65pt] (4.470000000000001,1.25)--(ev1t2.west);
-% EVENT CX-Res
-\node[ev,text width=3.0cm] (ev2) at (10.75,7.5) {\textbf{网络凭据响应\\\mbox{CX-Res}}\\Network$\to$CP};
-\draw[arrow] (10.75,8.6)--(ev2.north);
-\draw[draw=blue,line width=.65pt] (ev2.south)--(10.75,6.57)--(8.77,6.57)--(8.77,1.25);
-\node[leaf,fill=wash,draw=blue!50,text width=3.0cm] (ev2t0) at (10.75,5.5) {\textbf{自身非对抗性}\\[3pt]错误状态误读\\返回对象错配};
-\draw[arrow,line width=.65pt] (8.77,5.5)--(ev2t0.west);
-\node[leaf,fill=greenwash,draw=teal!60,text width=3.0cm] (ev2t1) at (10.75,3.38) {\textbf{被动}\\[3pt]观察结果类型\\推断支付行为};
-\draw[arrow,line width=.65pt] (8.77,3.38)--(ev2t1.west);
-\node[leaf,fill=riskwash,draw=risk!60,text width=3.0cm] (ev2t2) at (10.75,1.25) {\textbf{主动}\\[3pt]伪造核验结果\\掉包支付凭据};
-\draw[arrow,line width=.65pt] (8.77,1.25)--(ev2t2.west);
-% EVENT PAC-Res
-\node[ev,text width=3.0cm] (ev3) at (15.05,7.5) {\textbf{支付凭据响应\\\mbox{PAC-Res}}\\CP$\to$SA};
-\draw[arrow] (15.05,8.6)--(ev3.north);
-\draw[draw=blue,line width=.65pt] (ev3.south)--(15.05,6.57)--(13.07,6.57)--(13.07,1.25);
-\node[leaf,fill=wash,draw=blue!50,text width=3.0cm] (ev3t0) at (15.05,5.5) {\textbf{自身非对抗性}\\[3pt]凭据任务错配\\失败当作成功};
-\draw[arrow,line width=.65pt] (13.07,5.5)--(ev3t0.west);
-\node[leaf,fill=greenwash,draw=teal!60,text width=3.0cm] (ev3t1) at (15.05,3.38) {\textbf{被动}\\[3pt]从凭据标识\\关联多次交易};
-\draw[arrow,line width=.65pt] (13.07,3.38)--(ev3t1.west);
-\node[leaf,fill=riskwash,draw=risk!60,text width=3.0cm] (ev3t2) at (15.05,1.25) {\textbf{主动}\\[3pt]盗取支付凭据\\替换返回结果};
-\draw[arrow,line width=.65pt] (13.07,1.25)--(ev3t2.west);
+\begin{tikzpicture}[x=1cm,y=1cm]
+\path[use as bounding box] (0,0) rectangle (17.2,3.65);
+\node[heading] at (.2,3.3) {E\quad 请求、执行与结果的状态约束};
+\node[safe,text width=2.6cm] (ready) at (1.8,2.2) {授权有效 / 条件满足};
+\node[role,text width=2.65cm] (pending) at (7.7,2.2) {已提交 / 执行状态未定};
+\node[safe,text width=2.65cm] (done) at (15.1,2.2) {结果已核验 / 状态更新};
+\draw[proof] (ready)--(pending) node[midway,above,tag] {检查并记录};
+\draw[proof] (pending)--(done) node[midway,above,tag] {可信结果与回执};
+\node[danger,text width=3.3cm,minimum height=.65cm] (query) at (7.7,.55) {先查证执行状态};
+\draw[attack] (pending.south)--(query.north) node[midway,left,tag] {超时 / 重试};
+\draw[proof] (query.east)--(15.1,.55)--(done.south);
+\node[tag] at (12.1,.55) {取得可信结果};
 \end{tikzpicture}
-\FigureCaption{fig:credential-direct}{支付凭据获取：C2 直接交换的事件与三类场景。一级节点是事件，二级节点是场景类型；框内为待核验例子，不表示攻击已成功。}
+\FigureCaption{fig:state}{状态核验的分析模型，不是 AP2 统一规定的状态机。并发控制、去重范围、撤销与异常恢复需在具体部署中明确。}
 \end{center}
 
-\Topic{自身非对抗性：凭据与交易错配}{核对 SA 提交的开放/关闭 Payment Mandate、CP 解析出的约束、发给 Network 的申请和返回 token 的范围。未知约束不能当作已通过；超时、核验失败与签发成功应区分，不能因接口返回正常就认定可支付。}
-\Topic{被动与主动：签发视图与接口控制}{CP 可能看到授权披露、账户及签发记录；Network 的视图依支付轨道而异。被动分析检查这些信息能否产生目标之外的关联。主动分析分别说明恶意 SA、受控链路或失陷端点，不能默认所有主体都能读取明文、签发凭据或控制密钥。}
-\Topic{核验与防护}{验证授权链、持有密钥、已固定字段、具体交易与约束，保留最小必要披露；绑定响应与请求，并按凭据适用范围使用。CP/Network 可信只是某个场景的假设，不是“银行角色绝对安全”的结论。接口和日志同样纳入验证。}
-\Source{AP2 Credential Provider and Network、授权核验与隐私 [P1–P4]；SD-JWT、JWT [S2, S3]}
+\Topic{D：凭证与密码学绑定}{风险包括链拼接、上下文替换、算法或类型混淆、解析不一致、密钥泄露、
+随机性不足与凭据滥用。应验证密钥来源、签名算法、凭证类型、关联哈希、约束及适用范围；
+哈希计算必须使用一致的表示，隐私相关摘要需满足相应熵要求。\DocRef{P2, P3, P5, S2, S3}}
+\Topic{E：状态与生命周期}{重放、并发、状态回滚、回执伪造或延迟，可能使同一授权产生重叠执行。
+AP2 对重叠关闭授权及回执完整性已有要求；去重、原子更新、撤销、过期与后续交易状态仍需落实到具体实现。
+开放授权不能仅凭名称被视为一次性令牌。\DocRef{P1, P3}}
+\Note{核验时应分别统计凭据重复签发、并存有效凭据与实际支付效果，不能将三者直接等同。
+结果不确定时应进入查证或中止流程，不能自动扩大授权或跳过校验。}
+\Source{AP2 规范、授权、安全和实现考虑 [P1--P3, P5]；SD-JWT 与 JWT 建议 [S2, S3]}
+
 \clearpage
-\PageTitle{1}{08.4}{支付执行}{支付提交与执行}
-本页按图~\ref{fig:scope} 的商户发起支付分支展开：SA 向 M 提交结账授权与凭据，M 发起支付，MPP 与 Network 处理并返回结果。接收方的核验与状态处理纳入相应事件；其他支付轨道需要替换实际参与方及接口。
+\PageTitle{07}{F / G 类风险}{隐私与执行环境决定协议之外的暴露面}
+\textbf{单个主体获得必要信息，不意味着多个主体合并信息后仍只知道必要内容。}
+同样，凭证格式正确，也不意味着处理凭证的模型、工具、密钥服务与宿主环境可信。
 
 \begin{center}
-\begin{tikzpicture}[x=1cm,y=1cm,
-ev/.style={box,draw=blue!65,fill=white,minimum height=1.5cm,inner sep=4pt,font=\sffamily\fontsize{8.8}{11.4}\selectfont},
-leaf/.style={box,minimum height=1.5cm,inner sep=4pt,font=\sffamily\fontsize{8.6}{11.4}\selectfont}]
-\path[use as bounding box] (0,.15) rectangle (17.2,9.9);
-\node[safe,text width=7.5cm,minimum height=.75cm,font=\sffamily\bfseries\fontsize{11}{14}\selectfont] (root) at (8.6,9.35) {支付执行};
-\draw[draw=blue,line width=.75pt] (root.south)--(8.6,8.6);
-\draw[draw=blue,line width=.75pt] (2.15,8.6)--(15.05,8.6);
-% EVENT CO-Sub
-\node[ev,text width=3.0cm] (ev0) at (2.15,7.5) {\textbf{结账授权与凭据提交\\\mbox{CO-Sub}}\\SA$\to$M};
-\draw[arrow] (2.15,8.6)--(ev0.north);
-\draw[draw=blue,line width=.65pt] (ev0.south)--(2.15,6.57)--(0.16999999999999993,6.57)--(0.16999999999999993,1.25);
-\node[leaf,fill=wash,draw=blue!50,text width=3.0cm] (ev0t0) at (2.15,5.5) {\textbf{自身非对抗性}\\[3pt]购物车已变化\\凭据提交错配};
-\draw[arrow,line width=.65pt] (0.16999999999999993,5.5)--(ev0t0.west);
-\node[leaf,fill=greenwash,draw=teal!60,text width=3.0cm] (ev0t1) at (2.15,3.38) {\textbf{被动}\\[3pt]联合订单凭据\\识别支付主体};
-\draw[arrow,line width=.65pt] (0.16999999999999993,3.38)--(ev0t1.west);
-\node[leaf,fill=riskwash,draw=risk!60,text width=3.0cm] (ev0t2) at (2.15,1.25) {\textbf{主动}\\[3pt]重用其他凭据\\替换交易内容};
-\draw[arrow,line width=.65pt] (0.16999999999999993,1.25)--(ev0t2.west);
-% EVENT PSR-Sub
-\node[ev,text width=3.0cm] (ev1) at (6.45,7.5) {\textbf{商户支付提交\\\mbox{PSR-Sub}}\\M$\to$MPP};
-\draw[arrow] (6.45,8.6)--(ev1.north);
-\draw[draw=blue,line width=.65pt] (ev1.south)--(6.45,6.57)--(4.470000000000001,6.57)--(4.470000000000001,1.25);
-\node[leaf,fill=wash,draw=blue!50,text width=3.0cm] (ev1t0) at (6.45,5.5) {\textbf{自身非对抗性}\\[3pt]金额或收款方错\\自然重试重复};
-\draw[arrow,line width=.65pt] (4.470000000000001,5.5)--(ev1t0.west);
-\node[leaf,fill=greenwash,draw=teal!60,text width=3.0cm] (ev1t1) at (6.45,3.38) {\textbf{被动}\\[3pt]从支付记录\\关联交易习惯};
-\draw[arrow,line width=.65pt] (4.470000000000001,3.38)--(ev1t1.west);
-\node[leaf,fill=riskwash,draw=risk!60,text width=3.0cm] (ev1t2) at (6.45,1.25) {\textbf{主动}\\[3pt]恶意重复提交\\更改收款对象};
-\draw[arrow,line width=.65pt] (4.470000000000001,1.25)--(ev1t2.west);
-% EVENT PP-Req
-\node[ev,text width=3.0cm] (ev2) at (10.75,7.5) {\textbf{支付处理请求\\\mbox{PP-Req}}\\MPP$\to$Network};
-\draw[arrow] (10.75,8.6)--(ev2.north);
-\draw[draw=blue,line width=.65pt] (ev2.south)--(10.75,6.57)--(8.77,6.57)--(8.77,1.25);
-\node[leaf,fill=wash,draw=blue!50,text width=3.0cm] (ev2t0) at (10.75,5.5) {\textbf{自身非对抗性}\\[3pt]扣款请求错配\\超时状态不明};
-\draw[arrow,line width=.65pt] (8.77,5.5)--(ev2t0.west);
-\node[leaf,fill=greenwash,draw=teal!60,text width=3.0cm] (ev2t1) at (10.75,3.38) {\textbf{被动}\\[3pt]联合清算视图\\分析交易模式};
-\draw[arrow,line width=.65pt] (8.77,3.38)--(ev2t1.west);
-\node[leaf,fill=riskwash,draw=risk!60,text width=3.0cm] (ev2t2) at (10.75,1.25) {\textbf{主动}\\[3pt]重放处理请求\\篡改支付参数};
-\draw[arrow,line width=.65pt] (8.77,1.25)--(ev2t2.west);
-% EVENT PP-Res
-\node[ev,text width=3.0cm] (ev3) at (15.05,7.5) {\textbf{支付处理结果\\\mbox{PP-Res}}\\Network$\to$MPP};
-\draw[arrow] (15.05,8.6)--(ev3.north);
-\draw[draw=blue,line width=.65pt] (ev3.south)--(15.05,6.57)--(13.07,6.57)--(13.07,1.25);
-\node[leaf,fill=wash,draw=blue!50,text width=3.0cm] (ev3t0) at (15.05,5.5) {\textbf{自身非对抗性}\\[3pt]结果丢失\\状态解析错误};
-\draw[arrow,line width=.65pt] (13.07,5.5)--(ev3t0.west);
-\node[leaf,fill=greenwash,draw=teal!60,text width=3.0cm] (ev3t1) at (15.05,3.38) {\textbf{被动}\\[3pt]关联处理时序\\与交易结果};
-\draw[arrow,line width=.65pt] (13.07,3.38)--(ev3t1.west);
-\node[leaf,fill=riskwash,draw=risk!60,text width=3.0cm] (ev3t2) at (15.05,1.25) {\textbf{主动}\\[3pt]伪造处理成功\\压制失败结果};
-\draw[arrow,line width=.65pt] (13.07,1.25)--(ev3t2.west);
+\begin{tikzpicture}[x=1cm,y=1cm]
+\path[use as bounding box] (0,0) rectangle (17.2,10.6);
+\node[heading] at (.2,10.2) {F\quad 分散视图与联合观察};
+\node[role,text width=3.8cm] (v1) at (2.5,8.95) {$V_1$：身份相关字段子集};
+\node[role,text width=3.8cm] (v2) at (8.6,8.95) {$V_2$：交易相关字段子集};
+\node[role,text width=3.8cm] (v3) at (14.7,8.95) {$V_3$：交互元数据子集};
+\node[danger,text width=4.1cm] (union) at (8.6,7.05) {联合视图 $\displaystyle\bigcup_i V_i$};
+\draw[observe] (v1.south)--(2.5,7.05)--(union.west);
+\draw[observe] (v2)--(union);
+\draw[observe] (v3.south)--(14.7,7.05)--(union.east);
+\node[small,text width=16cm,text=risk] at (8.6,6.05)
+ {共同标识、交易关联或时序特征可扩大可关联性与推断能力；其程度取决于实际可见字段。};
+\draw[draw=line] (.25,5.55)--(16.95,5.55);
+\node[heading] at (.2,5.1) {G\quad 执行边界与部署依赖};
+\node[danger,text width=3.25cm,minimum height=1.85cm] (services) at (2.1,3.55)
+ {外部依赖\\[4pt]模型 / 工具 / 事件\\受托智能体};
+\draw[boundary,fill=greenwash!40] (5.25,2.15) rectangle (17.0,4.55);
+\node[small,text=teal] at (11.1,4.23) {权限、数据与状态应具有独立的保护边界};
+\node[role,minimum width=0pt,text width=2.45cm] (runtime) at (7.0,3.2) {Agent 运行时};
+\node[safe,text width=2.45cm] (validator) at (11.15,3.2) {确定性核验器};
+\node[safe,text width=2.45cm] (limited) at (15.3,3.2) {受限执行接口};
+\draw[attack] (services.east)--(runtime.west);
+\draw[arrow] (runtime)--(validator);\draw[proof] (validator)--(limited);
+\node[box,fill=graywash,text width=16cm,minimum height=.95cm] (infra) at (8.6,.85)
+ {密钥与身份服务\quad /\quad 状态与回执存储\quad /\quad 网关与宿主\quad /\quad 构建与配置来源};
+\draw[draw=line,dashed] (8.6,1.35)--(8.6,1.75)--(15.3,1.75)--(15.3,2.15);
+\draw[draw=line,dashed] (8.6,1.75)--(7.0,1.75)--(7.0,2.15);
 \end{tikzpicture}
-\FigureCaption{fig:payment}{支付执行的事件与三类场景。一级节点是事件，二级节点是场景类型；框内为待核验例子，不表示攻击已成功。}
+\FigureCaption{fig:privacy-runtime}{隐私关联与执行依赖的两层分析。上半图表示一般的数据视图，不规定各角色必须接收哪些字段；下半图表示待落实的隔离要求，不假定基础设施天然可信。}
 \end{center}
 
-\Topic{自身非对抗性：支付执行状态异常}{网络超时可能意味着请求未到，也可能意味着已扣款但响应丢失。应核对交易标识、支付参数、接收方核验结果和真实账务效果。正常重试导致重复扣款与主动重放可能利用同一个去重缺陷，应关联根因而不是重复计数。}
-\Topic{被动与主动：支付观察与操作权限}{被动参与方的订单、金额、收款方和时序视图分别登记。主动场景再指定恶意 M、受控端点或可重放消息的主体。持有 token 不意味着可在任意商户、任意金额使用；攻击是否成功取决于范围绑定与实际核验。}
-\Topic{核验与防护}{M 检查当前购物车和 Checkout Mandate，MPP 检查支付凭据及交易关联；支付接口需要明确重复请求和不确定结果的处理语义。单个节点的 nonce 表或原子写入，不能推出跨机构“恰好一次”支付；应以最终资金效果核验。}
-\Source{AP2 商户、MPP 责任及流程 [P1–P4]；应用重试与传输重放区别 [S1]}
+\Topic{F：隐私与跨方关联}{被动风险包括偏好推断、身份与交易关联、长期画像及跨会话追踪；
+主动风险还包括诱导额外披露与操纵查询以收集信息。
+需限定字段、用途、留存与共享边界，并按联合对手评估视图。
+SD-JWT 的选择性披露不等同于一般意义上的不可关联性。\DocRef{P3, S2}}
+\Topic{G：工具、运行时与基础设施}{恶意工具、被替换的依赖、过宽权限及失陷宿主可能绕过上层授权边界；
+资源耗尽还可能诱发不安全降级。
+应控制调用身份、目的端与权限范围，保证委派不扩大上游授权，隔离密钥和敏感状态，核对依赖来源，并限制调用和重试资源。\DocRef{P2, P5, S5}}
+\Topic{共同边界}{密码学机制不能阻止已被攻陷的端点在其可读范围内泄露信息，
+也不能代替执行端履行授权检查。故障恢复、权限收缩和证据保存，应保持原有约束而不引入自动绕过。}
+\Source{AP2 授权、隐私与实现考虑 [P2, P3, P5]；SD-JWT 和 MCP 安全建议 [S2, S5]}
+
 \clearpage
-\PageTitle{1}{08.5}{结果确认与状态管理}{支付回执与状态管理}
-MPP 签署的支付回执与商户签署的结账回执承担不同证明责任。PR 表示回执的逻辑分发，实际直达或经谁转交须单独登记；SU 是内部处理事件。RN 是面向用户的结果通知，为本文补充的部署事件。
+\PageTitle{08}{分类总表}{按安全边界归纳，按对象与条件核验}
+表~\ref{tab:summary} 汇总前文的七类风险。类别是本文的分析分组，并非 AP2 官方分类；
+同一攻击链可跨越多个类别。\textbf{主动列描述可能的干预机制，被动列描述给定观察条件下的信息风险，均不表示必然成功。}
 
-\begin{center}
-\begin{tikzpicture}[x=1cm,y=1cm,
-ev/.style={box,draw=blue!65,fill=white,minimum height=1.5cm,inner sep=4pt,font=\sffamily\fontsize{8.8}{11.4}\selectfont},
-leaf/.style={box,minimum height=1.5cm,inner sep=4pt,font=\sffamily\fontsize{8.6}{11.4}\selectfont}]
-\path[use as bounding box] (0,.15) rectangle (17.2,9.9);
-\node[safe,text width=7.5cm,minimum height=.75cm,font=\sffamily\bfseries\fontsize{11}{14}\selectfont] (root) at (8.6,9.35) {结果确认与状态管理};
-\draw[draw=blue,line width=.75pt] (root.south)--(8.6,8.6);
-\draw[draw=blue,line width=.75pt] (1.72,8.6)--(15.48,8.6);
-% EVENT PSR-Res
-\node[ev,text width=2.35cm] (ev0) at (1.72,7.5) {\textbf{支付结果返回\\\mbox{PSR-Res}}\\MPP$\to$M};
-\draw[arrow] (1.72,8.6)--(ev0.north);
-\draw[draw=blue,line width=.65pt] (ev0.south)--(1.72,6.57)--(0.1399999999999999,6.57)--(0.1399999999999999,1.25);
-\node[leaf,fill=wash,draw=blue!50,text width=2.35cm] (ev0t0) at (1.72,5.5) {\textbf{自身非对抗性}\\[3pt]支付与订单\\状态不一致};
-\draw[arrow,line width=.65pt] (0.1399999999999999,5.5)--(ev0t0.west);
-\node[leaf,fill=greenwash,draw=teal!60,text width=2.35cm] (ev0t1) at (1.72,3.38) {\textbf{被动}\\[3pt]关联结果记录\\与其他订单};
-\draw[arrow,line width=.65pt] (0.1399999999999999,3.38)--(ev0t1.west);
-\node[leaf,fill=riskwash,draw=risk!60,text width=2.35cm] (ev0t2) at (1.72,1.25) {\textbf{主动}\\[3pt]伪造回执\\压制支付结果};
-\draw[arrow,line width=.65pt] (0.1399999999999999,1.25)--(ev0t2.west);
-% EVENT CO-Rct
-\node[ev,text width=2.35cm] (ev1) at (5.16,7.5) {\textbf{结账回执返回\\\mbox{CO-Rct}}\\M$\to$SA};
-\draw[arrow] (5.16,8.6)--(ev1.north);
-\draw[draw=blue,line width=.65pt] (ev1.south)--(5.16,6.57)--(3.58,6.57)--(3.58,1.25);
-\node[leaf,fill=wash,draw=blue!50,text width=2.35cm] (ev1t0) at (5.16,5.5) {\textbf{自身非对抗性}\\[3pt]回执引用错\\失败状态误读};
-\draw[arrow,line width=.65pt] (3.58,5.5)--(ev1t0.west);
-\node[leaf,fill=greenwash,draw=teal!60,text width=2.35cm] (ev1t1) at (5.16,3.38) {\textbf{被动}\\[3pt]从回执内容\\关联完整任务};
-\draw[arrow,line width=.65pt] (3.58,3.38)--(ev1t1.west);
-\node[leaf,fill=riskwash,draw=risk!60,text width=2.35cm] (ev1t2) at (5.16,1.25) {\textbf{主动}\\[3pt]替换交易回执\\重放旧结果};
-\draw[arrow,line width=.65pt] (3.58,1.25)--(ev1t2.west);
-% EVENT PR
-\node[ev,text width=2.35cm] (ev2) at (8.6,7.5) {\textbf{支付回执分发\\\mbox{PR}}\\SA/CP/Network};
-\draw[arrow] (8.6,8.6)--(ev2.north);
-\draw[draw=blue,line width=.65pt] (ev2.south)--(8.6,6.57)--(7.02,6.57)--(7.02,1.25);
-\node[leaf,fill=wash,draw=blue!50,text width=2.35cm] (ev2t0) at (8.6,5.5) {\textbf{自身非对抗性}\\[3pt]遗漏接收方\\多方状态分歧};
-\draw[arrow,line width=.65pt] (7.02,5.5)--(ev2t0.west);
-\node[leaf,fill=greenwash,draw=teal!60,text width=2.35cm] (ev2t1) at (8.6,3.38) {\textbf{被动}\\[3pt]联合多方回执\\关联授权使用};
-\draw[arrow,line width=.65pt] (7.02,3.38)--(ev2t1.west);
-\node[leaf,fill=riskwash,draw=risk!60,text width=2.35cm] (ev2t2) at (8.6,1.25) {\textbf{主动}\\[3pt]选择性扣留回执\\伪造分发结果};
-\draw[arrow,line width=.65pt] (7.02,1.25)--(ev2t2.west);
-% EVENT SU
-\node[ev,text width=2.35cm] (ev3) at (12.04,7.5) {\textbf{状态更新\\\mbox{SU}}\\SA 内部};
-\draw[arrow] (12.04,8.6)--(ev3.north);
-\draw[draw=blue,line width=.65pt] (ev3.south)--(12.04,6.57)--(10.459999999999999,6.57)--(10.459999999999999,1.25);
-\node[leaf,fill=wash,draw=blue!50,text width=2.35cm] (ev3t0) at (12.04,5.5) {\textbf{自身非对抗性}\\[3pt]余量更新遗漏\\并发状态覆盖};
-\draw[arrow,line width=.65pt] (10.459999999999999,5.5)--(ev3t0.west);
-\node[leaf,fill=greenwash,draw=teal!60,text width=2.35cm] (ev3t1) at (12.04,3.38) {\textbf{被动}\\[3pt]从日志与历史\\关联跨次行为};
-\draw[arrow,line width=.65pt] (10.459999999999999,3.38)--(ev3t1.west);
-\node[leaf,fill=riskwash,draw=risk!60,text width=2.35cm] (ev3t2) at (12.04,1.25) {\textbf{主动}\\[3pt]回滚授权状态\\删除执行证据};
-\draw[arrow,line width=.65pt] (10.459999999999999,1.25)--(ev3t2.west);
-% EVENT RN
-\node[ev,text width=2.35cm] (ev4) at (15.48,7.5) {\textbf{结果通知\\\mbox{RN}}\\SA$\to$U};
-\draw[arrow] (15.48,8.6)--(ev4.north);
-\draw[draw=blue,line width=.65pt] (ev4.south)--(15.48,6.57)--(13.9,6.57)--(13.9,1.25);
-\node[leaf,fill=wash,draw=blue!50,text width=2.35cm] (ev4t0) at (15.48,5.5) {\textbf{自身非对抗性}\\[3pt]错误概括结果\\隐瞒不确定性};
-\draw[arrow,line width=.65pt] (13.9,5.5)--(ev4t0.west);
-\node[leaf,fill=greenwash,draw=teal!60,text width=2.35cm] (ev4t1) at (15.48,3.38) {\textbf{被动}\\[3pt]从通知或元数据\\推断消费行为};
-\draw[arrow,line width=.65pt] (13.9,3.38)--(ev4t1.west);
-\node[leaf,fill=riskwash,draw=risk!60,text width=2.35cm] (ev4t2) at (15.48,1.25) {\textbf{主动}\\[3pt]伪造完成通知\\诱导再次付款};
-\draw[arrow,line width=.65pt] (13.9,1.25)--(ev4t2.west);
-\end{tikzpicture}
-\FigureCaption{fig:receipt-state}{结果确认与状态管理的事件与三类场景。一级节点是事件，二级节点是场景类型；框内为待核验例子，不表示攻击已成功。}
-\end{center}
-
-\Topic{自身非对抗性：回执与状态不一致}{检查回执签发者、所引用授权/交易、成功或失败状态，以及 SA 保存的开放授权—关闭授权—回执记录。成功后按回执收缩授权范围；不能把全部开放授权都当成一次性凭证。用户通知应区分已确认、失败和仍不确定。}
-\Topic{被动与主动：记录关联与状态操纵}{单份回执可能只含必要字段，联合签发、支付、日志和通知仍可能关联任务。被动场景须列明联合视图及允许泄漏；主动场景分别说明谁能扣留回执、修改状态或清除证据，不能把被动观察者自动升级成可改数据库的敌手。}
-\Topic{核验与防护}{验证回执签名和引用，明确缺失、重复、乱序及并发更新的处理，并保留可追查记录。授权拒绝产生的错误回执也要处理。退款、撤销和争议若纳入实际业务，应补充事件与责任，不能从现有回执格式推断完整售后流程。}
-\Source{AP2 回执、授权范围更新、错误与争议说明 [P1, P2, P4, P5]；RN 为本文部署补充}
-\clearpage
-\PageTitle{1}{08.6}{模型供给与部署}{模型供给与部署依赖}
-MS 与 APD 保留图~\ref{fig:scope} 的供给、部署责任方向，作为五项交易业务共同依赖的准备事件。分析时落实到具体模型服务、制品、配置、工具和权限；箭头方向不是模型推理请求与响应的流向。
-
-\begin{center}
-\begin{tikzpicture}[x=1cm,y=1cm,
-ev/.style={box,draw=blue!65,fill=white,minimum height=1.5cm,inner sep=4pt,font=\sffamily\fontsize{8.8}{11.4}\selectfont},
-leaf/.style={box,minimum height=1.5cm,inner sep=4pt,font=\sffamily\fontsize{8.6}{11.4}\selectfont}]
-\path[use as bounding box] (0,.15) rectangle (17.2,9.9);
-\node[safe,text width=7.5cm,minimum height=.75cm,font=\sffamily\bfseries\fontsize{11}{14}\selectfont] (root) at (8.6,9.35) {交易前准备：模型供给与部署};
-\draw[draw=blue,line width=.75pt] (root.south)--(8.6,8.6);
-\draw[draw=blue,line width=.75pt] (4.35,8.6)--(12.85,8.6);
-% EVENT MS
-\node[ev,text width=6.1cm] (ev0) at (4.35,7.5) {\textbf{模型供给\\\mbox{MS}}\\LLM$\to$AP};
-\draw[arrow] (4.35,8.6)--(ev0.north);
-\draw[draw=blue,line width=.65pt] (ev0.south)--(4.35,6.57)--(0.7999999999999998,6.57)--(0.7999999999999998,1.25);
-\node[leaf,fill=wash,draw=blue!50,text width=6.1cm] (ev0t0) at (4.35,5.5) {\textbf{自身非对抗性}\\[3pt]模型能力不足\\版本或配置误配};
-\draw[arrow,line width=.65pt] (0.7999999999999998,5.5)--(ev0t0.west);
-\node[leaf,fill=greenwash,draw=teal!60,text width=6.1cm] (ev0t1) at (4.35,3.38) {\textbf{被动}\\[3pt]供给方从获准遥测\\推断使用场景};
-\draw[arrow,line width=.65pt] (0.7999999999999998,3.38)--(ev0t1.west);
-\node[leaf,fill=riskwash,draw=risk!60,text width=6.1cm] (ev0t2) at (4.35,1.25) {\textbf{主动}\\[3pt]恶意模型或更新\\植入后门行为};
-\draw[arrow,line width=.65pt] (0.7999999999999998,1.25)--(ev0t2.west);
-% EVENT APD
-\node[ev,text width=6.1cm] (ev1) at (12.85,7.5) {\textbf{部署\\\mbox{APD}}\\AP$\to$SA};
-\draw[arrow] (12.85,8.6)--(ev1.north);
-\draw[draw=blue,line width=.65pt] (ev1.south)--(12.85,6.57)--(9.3,6.57)--(9.3,1.25);
-\node[leaf,fill=wash,draw=blue!50,text width=6.1cm] (ev1t0) at (12.85,5.5) {\textbf{自身非对抗性}\\[3pt]接口权限配置错\\运行依赖不匹配};
-\draw[arrow,line width=.65pt] (9.3,5.5)--(ev1t0.west);
-\node[leaf,fill=greenwash,draw=teal!60,text width=6.1cm] (ev1t1) at (12.85,3.38) {\textbf{被动}\\[3pt]运营方读取获准日志\\关联任务和用户};
-\draw[arrow,line width=.65pt] (9.3,3.38)--(ev1t1.west);
-\node[leaf,fill=riskwash,draw=risk!60,text width=6.1cm] (ev1t2) at (12.85,1.25) {\textbf{主动}\\[3pt]篡改代码或配置\\替换工具与密钥};
-\draw[arrow,line width=.65pt] (9.3,1.25)--(ev1t2.west);
-\end{tikzpicture}
-\FigureCaption{fig:provision-deploy}{交易前准备：模型供给与部署的事件与三类场景。一级节点是事件，二级节点是场景类型；框内为待核验例子，不表示攻击已成功。}
-\end{center}
-
-\Topic{自身非对抗性：模型与部署缺陷}{版本不兼容、权限误配、模型能力不足和资源故障都可能在没有敌手时发生。购物中一次理解错误先记录到相应 TR、CO-Offer 等事件；只有证据指向供给或部署根因时才关联 MS/APD，避免把所有模型错误重复算成供应链问题。}
-\Topic{被动与主动：数据访问与组件控制}{供给方不因“提供模型”就天然看见全部支付记录；应说明遥测、在线推理或日志接口。主动场景则说明对模型制品、构建配置、工具描述、运行宿主或密钥的具体控制权。可信源的签名只能证明来源，不能证明其行为正确。}
-\Topic{核验与防护}{核对版本与依赖，验证制品来源，限制工具权限、密钥访问和日志出口，并用实际任务检查部署行为。运行时涉及新的工具、存储或委派接口时，附到所支持的业务事件并补齐三类场景；AP2 当前规范不因此自动覆盖任意多智能体委派。}
-\Source{AP2 实现与密钥保护 [P2, P5]；工具安全、分解组合、模型错误 [S5–S7]；隔离与供应链研究 [R051, R109]}
-\clearpage
-\PageTitle{0}{09}{综合核验}{业务流程的综合核验}
-前面的树用于定位问题，最后还要把事件接回同一笔交易。\textbf{检查完整分支、共享视图与执行效果，避免只看到某个接口“验证通过”。}下表按五项业务汇总核心问题，三类场景仍在每个事件内部使用。
-
-\begingroup\fontsize{9.4}{13.1}\selectfont
-\renewcommand{\arraystretch}{1.35}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{4.15cm}>{\raggedright\arraybackslash}p{4.45cm}>{\raggedright\arraybackslash}p{4.8cm}@{}}
-\toprule
-\textbf{业务} & \textbf{自身非对抗性重点} & \textbf{被动 / 主动重点} & \textbf{串联证据}\\
+\vspace{4pt}
+\begingroup
+\fontsize{9.7}{14.2}\selectfont
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}
+                    >{\raggedright\arraybackslash}p{4.0cm}
+                    >{\raggedright\arraybackslash}p{3.7cm}
+                    >{\raggedright\arraybackslash}p{5.8cm}@{}}
+\toprule[1pt]
+\textcolor{teal}{\textbf{类别与主要对象}} & \textcolor{teal}{\textbf{主动攻击机制}} &
+\textcolor{teal}{\textbf{被动观察风险}} & \textcolor{teal}{\textbf{关键保护与验证}} \\
 \midrule
-任务委托与授权 & 原意、展示、确认与签署是否一致 & 推断授权任务；伪造确认、越权签署 & TR/AR/AD/UC、AS/MR 内容及会话对应\\
-商品/服务选择与结账 & 理解、选择、购物车与关闭授权是否对应 & 查询与订单关联；提示注入、越权选择 & CO 交互记录、CM 生成结果及交易哈希\\
-支付凭据获取 & 授权、申请、token 和返回状态是否对应 & 签发记录关联；凭证替换、范围滥用 & C1 或 C2 完整链路、适用 CX 及核验结果\\
-支付执行 & 是否按同一交易执行；重试是否产生额外效果 & 支付行为关联；篡改、重放和重复支付 & CO/PSR/PP 交互、核验记录及账务效果\\
-结果确认与状态管理 & 回执、授权余量和用户通知是否一致 & 跨次记录关联；回执扣留、状态回滚 & PSR-Res、CO-Rct、PR 记录及 SU/RN 结果\\
-\bottomrule
-\end{tabular}
-\captionof{table}{五项业务的综合核验索引。支付轨道与接口分支先固定；同一根因只记录一次，并关联受影响事件。}
-\endgroup
-
-\Topic{核验示例：500 元预算任务}{先核对 TR 是否包含运费，AR/AD 是否完整表达，UC 是否对应相同内容，AS/MR 是否签署并返回正确授权；再查 CO/CM 是否选择合法商品并绑定当前交易，PAC 或 PX/PB 是否产生合适凭据，最后查 PSR/PP、回执与 SU。某一步拒绝不能被写成已发生超额扣款。}
-\Topic{异常处理与业务恢复}{未知或无法验证的约束应拒绝；按协议条件回退到用户在场确认或非智能体流程。无效凭证、无效授权与不支持 Mandate 的错误应区分。超时不自动等于失败，重试、查询、撤销和补偿的实际接口及效果需要部署证据。}
-\Topic{跨事件风险}{无敌手时检查共享状态竞争与错误传播；被动时检查同一观察者或串谋者的联合视图；主动时检查前一事件产生的权限、输入或状态如何被用于后一事件。使用同一执行轨迹和根因编号，不以树中叶框数量代表独立风险数。}
-\Topic{完整性与验证范围}{五项业务是本文交易主线的组织方式，不是 AP2 全部实现行为的完备证明。MS/APD、实际工具与存储依赖也需检查；新增接口、支付轨道或售后业务应补事件。证据不足的分支保持待核实，并记录验证成本、误拒和任务完成率。}
-\Source{AP2 错误、回执与实现要求 [P1–P5]；组合检查 [S6]；本文事件分析与核验示例}
-\clearpage
-\PageTitle{0}{10}{文献模型对照：MinMandate}{MinMandate 威胁模型对照}
-以 \textit{MinMandate: Task-Hiding Payment Authorization for Web Agents} 为例。\textbf{其主要威胁条件可以映射到本文事件，但“能放进树”不等于已证明模型完全等价。}本次补读第 2.2、4.2、4.3 节及附录 A.2 的安全定义，未逐行审计证明或复现实验。\DocRef{X5}
-
-\begingroup\fontsize{9.4}{13.1}\selectfont
-\renewcommand{\arraystretch}{1.35}
-\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{6.15cm}>{\raggedright\arraybackslash}p{6.95cm}@{}}
-\toprule
-\textbf{原文模型} & \textbf{原文的关键条件} & \textbf{本文的事件定位}\tabularnewline
+\textbf{A\quad 授权与意图}\newline
+TS、签名器、Agent\newline 授权交互路径
+& 授权替换；确认欺骗；身份混淆；约束遗漏与越权
+& 偏好、意图与授权范围暴露；身份关联
+& 核对要求、展示、签署与执行的一致性；保护根签名器；明确约束表达边界 \\[7pt]
 \midrule
-授权健全性 & Agent 可与商户恶意串谋；用户及钱包诚实；用户只签署已检查的授权 & CO/CM、PAC 或对应发放接口、PSR/PP 的主动场景；TR 至 MR 作为可信授权前提\\
-任务不可关联性 & Agent 诚实；钱包诚实但好奇，可保留密钥、随机数与记录并与商户串谋 & CO、凭据获取、支付与回执事件的被动场景；需联合多个事件和多次任务的视图\\
-允许泄漏 & 商户/钱包各有规定泄漏，例如金额、收款方、时序及相关记录；比较保持泄漏一致 & 在相应事件写出允许视图、允许泄漏与受保护关联；不能将“看到交易”直接判为失败\\
-环境与排除项 & 任务共享网络出口；拒绝服务、钱包扣留支付和服务质量不属于其保证目标 & 网络端点和身份放入记录；对应主动场景可保留，但标明不在该论文保证范围\\
-\bottomrule
+\textbf{B\quad 智能体语义}\newline
+内容、模型、工具\newline 记忆及输入路径
+& 提示注入；工具返回误导；记忆污染；指令与数据混淆
+& 上下文、计划和记忆中的任务信息暴露
+& 输入不得授予权限；候选行动经独立确定性核验；未知约束失败 \\[7pt]
+\midrule
+\textbf{C\quad 传输与会话}\newline
+传输路径、代理\newline 连接与会话
+& 身份冒用与降级；插入、重放、阻断、延迟与重排
+& 未保护明文；残留端点、长度与时序信息
+& 认证与通道保护；明确加密终点；补足应用层新鲜性和去重 \\[7pt]
+\midrule
+\textbf{D\quad 凭证与绑定}\newline
+签发方、核验方\newline 凭证、密钥与回执
+& 链拼接与上下文替换；算法、类型和解析混淆；凭据滥用
+& 披露字段、低熵摘要与凭证标识造成泄露或关联
+& 核对签名、链、类型、哈希、约束与范围；统一编码；保护密钥和随机性 \\[7pt]
+\midrule
+\textbf{E\quad 状态与生命周期}\newline
+Agent、CP、MPP\newline 状态与结果路径
+& 重放与并发重叠；回滚；回执伪造或压制；生命周期绕过
+& 历史状态、时间与回执记录形成长期关联
+& 原子更新与去重；核验回执；查证未定结果；落实过期、撤销与后续状态 \\[7pt]
+\midrule
+\textbf{F\quad 隐私与关联}\newline
+持有数据的节点\newline 多路径联合观察
+& 额外披露诱导；查询操纵；跨方收集与串谋
+& 联合视图关联；画像与偏好推断；跨会话追踪
+& 最小披露、用途和留存限制；评估联合视图；不预设不可关联性 \\[7pt]
+\midrule
+\textbf{G\quad 执行与基础设施}\newline
+工具与部署依赖\newline 调用与配置路径
+& 权限滥用；依赖与事件投毒；资源耗尽；降级绕过
+& 宿主、工具和日志中的内容及访问行为暴露
+& 最小权限与隔离；核对目的端和依赖来源；限制资源；故障不放宽授权 \\[3pt]
+\bottomrule[1pt]
 \end{tabular}
-\captionof{table}{MinMandate 威胁模型与业务事件的对照。右列是本文按功能作的映射，不宣称原文使用 AP2 的相同接口或凭证格式。}
 \endgroup
+\par\vspace{3pt}
+\begin{minipage}{\linewidth}
+\captionof{table}{七类风险的总览。对象、主动 / 被动能力与观察条件共同限定每一项分析结论。}\label{tab:summary}
+\end{minipage}
 
-\Topic{角色职责对应关系}{原文钱包包含签发侧与兑换侧职责：前者预留预算并发放许可，后者核验、扣减储备并生成商户票据。它跨越本文的凭据获取与支付执行，不能简单等同于 CP 或 TS。模型比较应先对齐功能，再标注实际角色。}
-\Topic{安全性质与角色假设}{授权健全性中 Agent 可以恶意，隐私性质中 Agent 则是诚实的；不能把两组能力拼成一个“原文最强敌手”。其单次许可、总预算、有效期和状态更新要求，也不能直接替换 AP2 所有开放授权的使用语义。}
-\Topic{模型适配的核验要求}{对照安全目标、各时刻的观察视图、允许泄漏、串谋、共享网络出口、状态原子性和排除项，才能判断某项保证是否迁入 AP2。本文保留对应记录位置，没有据此宣称 109 篇文献的全部威胁模型已被完整覆盖。}
-\Source{MinMandate 全文指定章节 [X5]；协议接口差异依据 [P1, P2, P4]；功能映射为本文分析}
+\vspace{7pt}
+\Topic{使用顺序}{先确定具体 node 或 transpath，再标明主动 / 被动、可见信息、控制权限和仍可信的组件，
+最后对应上述类别。分类索引不能替代攻击前提、受损属性与成功判据。}
+\Note{总表综合前文 [P1--P5, S1--S5]。它用于组织威胁分析，不构成漏洞穷尽证明，也不表示某一部署已存在全部所列问题。}
+
 \clearpage
-\ChapterStart{11}{既有方法与 AP2 适配}
-\PageTitle{1}{11.1}{密码协议与状态核验}{密码协议与状态管理方法}
-既有研究已为身份认证、密码实现、权限控制和并发状态提供成熟基础。
-本文据此区分\textbf{已有机制、迁移条件与剩余问题}，不将“存在解决方法”表述为整个 AP2 问题已被彻底解决。
-
-\Topic{相关研究领域}{密码学与 Agent 安全构成两条主线；\textbf{形式化方法与程序语言}负责说明规则、权限与可验证性质；
-\textbf{隐私工程与信息流安全}负责说明可见信息、传播路径与允许披露。
-两类支撑用于各业务事件的三类场景，不另建一套风险分组。图模型用于定位对象和路径，不单独推出安全结论。}
-\Topic{方法适用条件}{成熟的是在特定前提下成立的算法、工具或机制。
-从原论文迁入 AP2，还须核对无敌手基线或对手能力、协议版本、可信组件及外部执行责任；这些前提也是结论的一部分。}
-
-\vspace{5pt}
-\ReviewBlock{01\quad 传输保护与凭证完整性\hfill AS / MR / PAC}{
-TLS 的形式化分析与经验证实现，说明通道认证、保密和实现正确性可以分层处理。
-这为 AP2 传输、签名及核验组件提供成熟依据。\DocRef{R008, R010}}{
-AP2 已规定密钥、父授权与交易内容的绑定；应先落实既有字段和检查，再分析额外缺口。
-需核对加密终点、算法、解析与规范化，以及凭证验证的完整路径。}{
-通道或签名正确不保证端点诚实、内容真实，也不保证自然语言意图被准确编码。
-历史 TLS 研究的具体版本不能直接作为当前部署配置。}
-
-\ReviewBlock{02\quad 形式化协议、授权语言与委派\hfill AR / CM / SU}{
-Tamarin 支持对协议事件、对手与状态进行分析；EMV 研究展示了“建模、发现问题、修复、再验证”的支付协议路径。
-Cedar 和 Macaroons 分别提供可分析授权语言与权限收缩机制。\DocRef{R004, R047, R117, R041}}{
-把 AP2 签发、确认、关闭、核验和执行映射为规则，检查父子授权、上下文绑定及失败语义。
-可判定约束适合由确定性代码实施；委派不应扩大上游权限。}{
-证明覆盖的是所写模型及其假设。策略语言、凭证格式与 AP2 约束并非天然等价；
-自然语言理解、未建模的解析行为和真实部署仍需独立证据。}
-
-\ReviewBlock{03\quad 并发状态、去重与可追责证据\hfill PSR / PP / SU}{
-线性化为并发对象定义一致性条件；RIFL 将调用标识、可靠完成记录和恢复结合；PeerReview 通过签名日志与重放建立问责机制。
-这些问题已有系统性研究。\DocRef{R053, R055, R059}}{
-明确授权状态何时更新、重复请求如何识别、记录保存多久，以及不确定结果如何查证。
-把凭据签发、并存有效凭据和实际支付效果分开核验。}{
-单个存储的原子性或本地 nonce 表不能推出跨机构恰好一次支付；问责也不等于实时预防。
-开放授权不默认一次性，非确定的模型决策不能直接按确定性程序重放。}
-
-\Note{本节讨论机制与适用条件，未提出替代 AP2 的新协议。后续证明或实现应保留“规范条款—模型规则—核验代码”的对应关系。}
-\clearpage
-\PageTitle{1}{11.2}{智能体防护与隐私}{智能体隔离与信息流保护}
-Agent 的输入、计划与工具调用使传统边界变得动态；已有系统和语言方法仍有较强复用价值。
-需要重新核验的是它们与 AP2 授权、披露及交易状态的连接方式。
-
-\ReviewBlock{04\quad 隔离、能力与受控执行\hfill CO / APD}{
-Capsicum 提供能力隔离；FlowFence 用隔离模块与不透明句柄组织敏感处理；
-IsolateGPT、CaMeL、ACE 已将隔离、受控规划或信息流检查用于 LLM 系统。\DocRef{R051, R125, R128, R086, R127}}{
-把 AP2 凭证约束连接到独立核验器和工具接口，明确可信规划来源、工具描述、数据出口及密钥边界。
-构建来源可借鉴 in-toto 的签名证据机制。\DocRef{R109}}{
-“结构化计划、信息流、隔离”的组合已有直接前序；隔离内获准执行的行为仍可能语义不当。
-供应链来源可验证，也不等于代码、模型或业务行为本身正确。}
-
-\ReviewBlock{05\quad 提示注入防御与评测\hfill TR / CO}{
-StruQ 通过结构化输入与训练增强指令、数据区分；AgentDojo 提供任务效用和攻击目标的联合评测框架。
-自适应攻击研究说明固定攻击集可能高估防御。\DocRef{R085, R088, R101}}{
-先测无敌手任务的理解、行动与完成情况，再评估恶意输入；增加 AP2 约束违反、凭证状态和执行效果判据。
-比较时保持对手权限、模型、攻击预算和合法任务一致。}{
-特定数据集上的抵抗能力不是任意输入下的安全证明；攻击成功率下降也不一定意味着授权安全或可用性提高。
-检测与训练不能代替独立执行核验。}
-
-\ReviewBlock{06\quad 信息流与允许披露\hfill TR / CO / PR}{
-去中心化标签、语言层信息流与稳健降密说明谁能限制传播、谁可批准披露，以及低可信输入如何影响公开行为。
-超性质理论解释了为何隐私不能只靠一条运行轨迹判断。\DocRef{R024, R027, R036, R120}}{
-为 AP2 字段及其派生数据记录来源、接收者和披露权限；贯穿推理、工具、记忆与日志，核对全部出口。
-合法披露条件应来自可信授权。}{
-标签需由可信运行时实施；外部接收者获得明文后，其后续行为不由标签自动约束。
-去掉部分字段也不能保证联合视图不可关联，语义降密判断仍可能出错。}
-
-\ReviewBlock{07\quad 隐私增强机制与适用目标\hfill MR / PAC / PR}{
-Coconut 研究不可关联的凭证出示；Path ORAM 隐藏特定存储访问模式；差分隐私限制统计输出的信息泄漏。
-三者面向不同观察对象。\DocRef{R069, R079, R071}}{
-分别核对 AP2 的签发与验证接口、共同标识、元数据及统计用途。
-隐私统计适用于聚合遥测；真实金额、授权约束和回执应保持正确。}{
-这些机制不是 SD-JWT 的无修改替换，开销与信任分配也不同。
-Mylar 及其后续分析进一步说明：加密功能的保证必须与应用接口、泄漏和对手范围一起阅读。\DocRef{R077, R081}}
-\clearpage
-\PageTitle{1}{11.3}{直接前序与研究增量}{相关研究与适配分析}
-本轮纳入 \textbf{109 篇去重研究文献}，其中 103 篇已发表研究、6 篇预印本；
-38 篇来自安全四大会主会。正文选取与框架最直接相关的工作，其余逐篇分析见独立台账。
-以下近期工作均按预印本处理，未在本项目独立复现实验。
-
-\Topic{AP2 相关研究}{\emph{Beyond the Mandate} 已对 AP2 v0.2 的角色、流程、部署及权限关系进行威胁分析；
-\emph{A Formal Analysis of Agent Payment Protocols} 已使用 Tamarin 分析包括 AP2 在内的四类协议。
-因此，重新画出对象图或改用 AP2 作为验证对象，不能单独支持方法新颖性。\DocRef{X1, X2}}
-\Topic{状态管理与确认绑定}{运行时验证工作研究上下文绑定和原子去重；A-VIP 工作研究会话、凭证访问与展示内容的绑定。
-迁移前须对齐原论文版本与本项目 v0.2：区分规范已有要求、示例实现缺失和新增安全目标，
-不能把不同凭证模型或默认一次性消费直接照搬。\DocRef{X3, X4}}
-\Topic{隐私与信息流研究}{MinMandate 提出任务隐藏的支付授权；本次补读威胁模型与安全定义，事件对照见第 10 节，接口兼容性仍需独立核验。
-FLOWSEAL 研究 Agent 信息流约束，但其形式结论显式保留语义降密器出错的例外，不能作为无条件隐私证明。\DocRef{X5, X6}}
-
-\vspace{5pt}
-{\bfseries\color{teal}AP2 适配评估维度\par}
-\begingroup\fontsize{10.2}{14.8}\selectfont
-\Topic{1\quad 场景与观察}{无敌手错误基线或有敌手能力是否一致；核对可见字段、控制范围、串谋及诚实组件。}
-\Topic{2\quad 协议与授权}{身份、父链、交易绑定、披露和确认语义是否等价；失败与未知是否正确处理。}
-\Topic{3\quad 状态与效果}{并发、重试、撤销和记录期限是否覆盖；保证是否延伸到真实的资金或服务效果。}
-\Topic{4\quad 部署与组合}{可信基、密钥及全部出口是否覆盖；外部参与方是否承担所需义务，组合后有无新增泄漏。}
-\Topic{5\quad 证据与成本}{区分模型保证、原型实验与部署证据，同时比较任务效用、误拒、时延、状态和改造成本。}
-\endgroup
-
-\Topic{研究增量判定}{场景相似度不能单独决定创新。
-接口对齐、场景改名或复用已有组合通常首先属于工程与复现工作；若已有方法确实不能满足一个明确的 AP2 性质，
-应指出必要的机制变化，并在相同前提下证明更强保证或取得可验证的收益。
-尚未验证的差异仅记为候选研究问题。}
-\Topic{本文工作范围}{本轮完成可追踪的文献与适配脚手架，不提出新安全机制，也不宣称穷尽文献或风险。
-已有结果以条件化方式引用；后续围绕选定性质，再深入证明、实现和实验。}
-\Note{109 篇台账基线截止于 2026-11-01；2026-11-17 补核 MinMandate 指定全文章节。其余主要证据为摘要及定向片段；
-取得全文不等于通读证明。台账逐篇给出方法、前提、AP2 迁移判断、剩余边界、版本与来源。
-正文 X1--X6 对应台账 P001--P006；标准及协议资料不计入 109 篇。}
-\clearpage
-\ChapterStart{12}{依据与文献}
-\PageTitle{1}{12.1}{协议与行业依据}{协议文档与行业自律资料}
+\PageTitle{09}{依据与适用范围}{协议事实、分析推导与部署要求分别表述}
 \Topic{版本范围}{协议事实以本项目仓库的 v0.2 文档为准。
 后续协议或实现变更需要重新核对角色、凭证、字段及核验规则。}
-\Note{固定提交：\Code{019561ad8138d869da43d18e932f2edc155c48c9}。}
+
 \Topic{证据层次}{协议规范说明已有机制与规定责任；标准和安全指南补充通用的密码、传输与智能体风险。
-对象图、五项业务、事件清单、三类场景及逐事件分析树是本文的组织方式；已有方法及适配判断与协议事实分开表述。
+对象图、观察条件 O1--O4、类别 A--G 以及状态核验图是本文的分析组织方式。
 隔离、状态原子性、数据治理等要求需由部署实现，不能从协议格式直接推断其已满足。}
 
 \vspace{7pt}
 {\bfseries\color{teal}AP2 协议与实现资料\par}
 \begingroup\fontsize{10}{14.4}\selectfont
 \Topic{[P1]}{\Link{https://github.com/iXanadu13/AP2/blob/019561ad8138d869da43d18e932f2edc155c48c9/docs/ap2/specification.md}{AP2 Specification}。
-角色、用户确认、用户不在场流程与各方验证责任。}
+角色、可信交互面、用户不在场流程与各方验证责任。}
 \Topic{[P2]}{\Link{https://github.com/iXanadu13/AP2/blob/019561ad8138d869da43d18e932f2edc155c48c9/docs/ap2/agent_authorization.md}{Agent Authorization}。
 授权来源、开放 / 关闭授权、密钥绑定、约束核验与签署回执。}
 \Topic{[P3]}{\Link{https://github.com/iXanadu13/AP2/blob/019561ad8138d869da43d18e932f2edc155c48c9/docs/ap2/security_and_privacy_considerations.md}{Security and Privacy Considerations}。
@@ -1447,32 +514,6 @@ FLOWSEAL 研究 Agent 信息流约束，但其形式结论显式保留语义降�
 实现职责、签名与哈希表示、状态管理及部署相关考虑。}
 \endgroup
 
-
-\Topic{行业自律资料}{}
-\Topic{[D1]}{中国支付清算协会，《关于印发〈智能体支付应用自律公约〉的通知》，中支协发〔2026〕128 号，2026。依据用户提供的 8 页原件；背景页引用附件第 2、9--21、25--26、28 条（原件第 2--7 页）。公约为行业自律文件，不计入研究文献篇数。}
-
-\Topic{分析内容的依据}{事件来自 AP2 授权、购物、凭据、支付与回执流程；具体分组和简称由本文约定。CM/SU 补明协议内的处理步骤，PR 补明回执分发；C1、MS/APD 和 RN 含部署补充。S7 支持正常输入下也可能出错，不规定本文的三类场景或业务划分。}
-\Topic{对手模型的适用条件}{诚实但好奇表示协议行为受到约束，而其推断目标可能与用户隐私目标冲突。主动外泄、控制密钥与修改程序需要额外能力；不能隐含加入原模型。诚实组件也不自动等于无实现缺陷，须逐项说明所依赖的性质。}
-\Note{验证边界：本稿完成分析框架和依据整理。实际安全结论仍需部署拓扑、实现检查及明确判据下的验证证据；示例不是已确认漏洞或实测攻击效果。}
-\clearpage
-\PageTitle{1}{12.2}{相关协议资料}{协议架构与支付实现资料}
-以下资料支持第 03 章的三张图。根据原图及官方资料重绘，并补入微信支付、ACT 与支付宝接入。跨协议适配及角色映射属于本文的建模，不代表现成的互通实现。
-
-\Topic{[T1]}{\Link{https://ucp.dev/specification/payment/extensions/ap2-mandates/}{UCP：AP2 Mandates Extension}。定义 UCP 与 AP2 授权的接入；本图中的通用适配层不是该扩展额外规定的统一支付接口。}
-\Topic{[T2]}{\Link{https://a2a-protocol.org/latest/specification/}{A2A Specification}；\Link{https://www.w3.org/TR/payment-request/}{W3C Payment Request API}。智能体交互与支付请求的技术背景；MCP 见 [S5]。}
-\Topic{[T3]}{\Link{https://mpp.dev/protocol}{Machine Payments Protocol：Protocol Overview}。HTTP 402、Payment Challenge、Credential 与 Receipt 的基本流程；规范性协议入口为其链接的 Payment HTTP Authentication Scheme。}
-\Topic{[T4]}{\Link{https://mpp.dev/payment-methods/stripe}{Machine Payments Protocol：Stripe}。SPT 与 Tempo 支付方法、\Code{mppx} 接入、PaymentIntent 与交易记录。图中采用 Stripe 组合示例，协议本身不限于该服务商。}
-\Topic{[T5]}{\Link{https://github.com/coinbase/x402/blob/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/x402-specification-v2.md}{x402 Protocol Specification v2}。核心数据模型、支付方案、Facilitator 接口、支付时序与网络标识。}
-\Topic{[T6]}{\Link{https://github.com/coinbase/x402/blob/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/transports-v2/http.md}{x402：HTTP Transport v2}。402 状态及 PAYMENT-REQUIRED、PAYMENT-SIGNATURE、PAYMENT-RESPONSE 头字段。}
-\Topic{[T7]}{\Link{https://github.com/coinbase/x402/tree/0e6e8c55d86b4f14234fb6e49a4052074fb93e57/specs/schemes}{x402：Scheme Specifications}。图中选取 exact、upto、batch-settlement；EVM 绑定及 EIP-3009、Permit2 等机制按对应方案规定，图未穷举全部方案。}
-\Topic{[T8]}{\Link{https://github.com/antgroup/ACT/blob/main/docs/specification/overview.md}{ACT 协议概览}及\Link{https://github.com/antgroup/ACT/blob/main/docs/specification/authorization-delegation.md}{委托授权规范}。ACT 2.1 的四个业务域与 IAC；ACT 不是 AP2 的下层支付接口。}
-\Topic{[T9]}{\Link{https://github.com/antgroup/ACT/blob/main/docs/specification/payment-services.md}{ACT 支付服务规范}、\Link{https://github.com/antgroup/ACT/blob/main/integrations/alipay/README.md}{支付宝实现映射}及\Link{https://aipay.alipay.com/docs/ai-receive/MACHINE_PAY.html}{支付宝 AI 按量付费指南}。A402 的 402 账单、支付凭证验证与交付；平台接口以产品文档为准。}
-\Topic{[T10]}{微信\Link{https://pay.wechatpay.cn/doc/v3/merchant/4035576700}{AI 支付介绍}及\Link{https://pay.wechatpay.cn/doc/v3/merchant/4035576716}{开发指引}：笔笔确认、AI 专属卡、传统预下单与 x402 方式下单；常规接口参见\Link{https://pay.wechatpay.cn/doc/v3/merchant/4012791870}{支付开发指引}。预支付会话标识不是 AP2 授权凭证或支付成功证明。}
-\Topic{版本与原图}{核查日期为 2026-11-17；x402 固定提交为 \Code{0e6e8c55}，ACT 使用 2.1 文档。资料快照与四张原图在项目中归档；当前正文保留三张协议图。}
-\Note{本节为协议与实现资料，不增加研究论文台账篇数。后文的 31 项 AP2 事件及其三类场景仍按固定 AP2 v0.2 基线分析。}
-
-\clearpage
-\PageTitle{1}{12.3}{标准与方法依据}{相关标准与安全指南}
 \vspace{8pt}
 {\bfseries\color{teal}通用标准与安全指南\par}
 \begingroup\fontsize{10}{14.4}\selectfont
@@ -1486,57 +527,9 @@ FLOWSEAL 研究 Agent 信息流约束，但其形式结论显式保留语义降�
 提示注入、权限限制与防护边界；访问日期：2026-11-01。}
 \Topic{[S5]}{Model Context Protocol，\Link{https://modelcontextprotocol.io/docs/2025-11-25/tutorials/security/security_best_practices}{Security Best Practices}，2025-11-25 文档路径。
 工具授权、令牌使用、会话与运行环境风险；访问日期：2026-11-01。}
-\Topic{[S6]}{NIST，\Link{https://doi.org/10.6028/NIST.SP.800-160v1r1}{SP 800-160 Vol. 1 Rev. 1: Engineering Trustworthy Secure Systems}，2022。
-E.28 结构化分解与组合；E.7 组合可信性。支持按功能分解与组合检查，不规定本文业务或事件分类；核查日期：2026-11-17。}
-
-\Topic{[S7]}{NIST，\Link{https://doi.org/10.6028/NIST.AI.600-1}{AI 600-1: Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile}，2024。
-第 2 节讨论不同来源的风险；2.2 说明错误生成、偏离输入及上下文矛盾。支持非对抗性错误分析，不规定本文的业务、事件或三类场景；核查日期：2026-11-17。}
 \endgroup
 
 \vspace{8pt}
-\Topic{资料适用范围}{协议、标准和指南支持各项职责、风险现象及分析方法。本文的分组用于组织讨论，不把来源中未给出的分类、完备性或安全保证归于原作者；实际部署仍需独立核验。}
-\clearpage
-\PageTitle{1}{12.4}{代表性研究文献}{研究文献目录}
-\Note{本页为正文引用的代表工作；109 篇完整题录与逐篇适配分析见配套文献台账。标题链接指向原始来源。}
-\begingroup\fontsize{9.2}{13.2}\selectfont\setlength{\parskip}{0pt}
-\PaperRef{R004}{Simon Meier; Benedikt Schmidt; et al}{The TAMARIN Prover for the Symbolic Analysis of Security Protocols. CAV, 2013.}{https://doi.org/10.1007/978-3-642-39799-8_48}
-\PaperRef{R008}{K. Bhargavan; C. Fournet; et al}{Implementing TLS with Verified Cryptographic Security. IEEE S\&P, 2013.}{https://doi.org/10.1109/sp.2013.37}
-\PaperRef{R010}{Cas Cremers; Marko Horvat; et al}{A Comprehensive Symbolic Analysis of TLS 1.3. CCS, 2017.}{https://doi.org/10.1145/3133956.3134063}
-\PaperRef{R024}{Andrew C. Myers; Barbara Liskov}{A decentralized model for information flow control. SOSP, 1997.}{https://doi.org/10.1145/268998.266669}
-\PaperRef{R027}{A. Sabelfeld; A.C. Myers}{Language-based information-flow security. IEEE JSAC, 2003.}{https://doi.org/10.1109/jsac.2002.806121}
-\PaperRef{R036}{S. Zdancewic; A.C. Myers}{Robust Declassification. CSFW, 2001.}{https://doi.org/10.1109/csfw.2001.930133}
-\PaperRef{R041}{Arnar Birgisson; Joe Gibbs Politz; et al}{Macaroons: Cookies with Contextual Caveats for Decentralized Authorization in the Cloud. NDSS, 2014.}{https://doi.org/10.14722/ndss.2014.23212}
-\PaperRef{R047}{David Basin; Ralf Sasse; et al}{The EMV Standard: Break, Fix, Verify. IEEE S\&P, 2021.}{https://doi.org/10.1109/sp40001.2021.00037}
-\PaperRef{R051}{Robert N. M. Watson; Jonathan Anderson; et al}{Capsicum: Practical Capabilities for UNIX. USENIX Security, 2010.}{https://www.usenix.org/conference/usenixsecurity10/legacy-presentation/capsicum-practical-capabilities-unix}
-\PaperRef{R053}{Maurice P. Herlihy; Jeannette M. Wing}{Linearizability: A Correctness Condition for Concurrent Objects. ACM TOPLAS, 1990.}{https://doi.org/10.1145/78969.78972}
-\PaperRef{R055}{Collin Lee; Seo Jin Park; et al}{Implementing Linearizability at Large Scale and Low Latency. SOSP, 2015.}{https://doi.org/10.1145/2815400.2815416}
-\PaperRef{R059}{Andreas Haeberlen; Petr Kouznetsov; et al}{PeerReview: Practical Accountability for Distributed Systems. SOSP, 2007.}{https://doi.org/10.1145/1294261.1294279}
-\PaperRef{R069}{Alberto Sonnino; Mustafa Al-Bassam; et al}{Coconut: Threshold Issuance Selective Disclosure Credentials with Applications to Distributed Ledgers. NDSS, 2019.}{https://doi.org/10.14722/ndss.2019.23272}
-\PaperRef{R071}{Cynthia Dwork; Frank McSherry; et al}{Calibrating Noise to Sensitivity in Private Data Analysis. TCC, 2006.}{https://doi.org/10.1007/11681878_14}
-\PaperRef{R077}{Raluca Ada Popa; Emily Stark; et al}{Building Web Applications on Top of Encrypted Data Using Mylar. NSDI, 2014.}{https://www.usenix.org/conference/nsdi14/technical-sessions/presentation/popa}
-\PaperRef{R079}{Emil Stefanov; Marten van Dijk; et al}{Path ORAM: An Extremely Simple Oblivious RAM Protocol. CCS, 2013.}{https://arxiv.org/abs/1202.5150}
-\PaperRef{R081}{Paul Grubbs; Richard McPherson; et al}{Breaking Web Applications Built On Top of Encrypted Data. CCS, 2016.}{https://doi.org/10.1145/2976749.2978351}
-\endgroup
-\clearpage
-\ContinuePage{12.4}{代表性研究文献}{研究文献目录}
-\Note{本页为正文引用的代表工作；109 篇完整题录与逐篇适配分析见配套文献台账。标题链接指向原始来源。}
-\begingroup\fontsize{9.2}{13.2}\selectfont\setlength{\parskip}{0pt}
-\PaperRef{R085}{Sizhe Chen; Julien Piet; et al}{StruQ: Defending Against Prompt Injection with Structured Queries. USENIX Security, 2025.}{https://www.usenix.org/conference/usenixsecurity25/presentation/chen-sizhe}
-\PaperRef{R086}{Edoardo Debenedetti; Ilia Shumailov; et al}{Defeating Prompt Injections by Design. SaTML, 2026.}{https://doi.org/10.1109/satml68715.2026.00040}
-\PaperRef{R088}{Edoardo Debenedetti; Jie Zhang; et al}{AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents. NeurIPS Datasets and Benchmarks, 2024.}{https://doi.org/10.52202/079017-2636}
-\PaperRef{R101}{Qiusi Zhan; Richard Fang; et al}{Adaptive Attacks Break Defenses Against Indirect Prompt Injection Attacks on LLM Agents. Findings of NAACL, 2025.}{https://doi.org/10.18653/v1/2025.findings-naacl.395}
-\PaperRef{R109}{Santiago Torres-Arias; Hammad Afzali; et al}{in-toto: Providing farm-to-table guarantees for bits and bytes. USENIX Security, 2019.}{https://www.usenix.org/conference/usenixsecurity19/presentation/torres-arias}
-\PaperRef{R117}{Joseph W. Cutler; Craig Disselkoen; et al}{Cedar: A New Language for Expressive, Fast, Safe, and Analyzable Authorization. PACMPL OOPSLA, 2024.}{https://doi.org/10.1145/3649835}
-\PaperRef{R120}{Michael R. Clarkson; Fred B. Schneider}{Hyperproperties. Journal of Computer Security, 2010.}{https://doi.org/10.3233/jcs-2009-0393}
-\PaperRef{R125}{Earlence Fernandes; Justin Paupore; et al}{FlowFence: Practical Data Protection for Emerging IoT Application Frameworks. USENIX Security, 2016.}{https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presentation/fernandes}
-\PaperRef{R127}{Evan Li; Tushin Mallick; et al}{ACE: A Security Architecture for LLM-Integrated App Systems. NDSS, 2026.}{https://www.ndss-symposium.org/ndss-paper/ace-a-security-architecture-for-llm-integrated-app-systems/}
-\PaperRef{R128}{Yuhao Wu; Franziska Roesner; et al}{IsolateGPT: An Execution Isolation Architecture for LLM-Based Agentic Systems. NDSS, 2025.}{https://doi.org/10.14722/ndss.2025.241131}
-\PaperRef{X1}{Aviv, Avital; Gandh, Parth A.; et al}{Beyond the Mandate: A Systematic Security Analysis of the Agent Payments Protocol (AP2). arXiv 预印本, 2026.}{https://arxiv.org/abs/2608.23858v1}
-\PaperRef{X2}{Jiang, Ke; Yu, Mohan; et al}{A Formal Analysis of Agent Payment Protocols. arXiv 预印本, 2026.}{https://arxiv.org/abs/2609.00060v1}
-\PaperRef{X3}{Lan, Qianlong; Kaul, Anuj; et al}{Zero-Trust Runtime Verification for Agentic Payment Protocols: Mitigating Replay and Context-Binding Failures in AP2. arXiv 预印本, 2026.}{https://arxiv.org/abs/2602.06345v1}
-\PaperRef{X4}{Louck, Yedidel; Dvir, Amit; et al}{Signing the Transaction but Not the Decision: Whisper Attacks and a Binding Defense for AP2. arXiv 预印本, 2026.}{https://arxiv.org/abs/2609.11757v1}
-\PaperRef{X5}{Ge Gao; Haining Yu; et al}{MinMandate: Task-Hiding Payment Authorization for Web Agents. IACR ePrint 预印本, 2026.}{https://eprint.iacr.org/2026/1674}
-\PaperRef{X6}{Shim, Minsun; Karim, Ramisha Raida; et al}{Confuse the Model, Control the Flow: Understanding and Mitigating Privacy Leakage from LLM Agents with Information Flow Control. arXiv 预印本, 2026.}{https://arxiv.org/abs/2609.14003v1}
-\endgroup
-\vspace{10pt}\Note{X1--X6 为截至 2026-11-01 核查的预印本，未在本项目复现；X5 于 2026-11-17 补核威胁模型与安全定义。原文版本、访问深度及完整作者信息见台账。本文未用会场等级或引用数替代对具体论证的核验。}
+\Note{验证边界：实际安全结论需补充部署拓扑、实现检查及具有明确成功判据的验证证据。
+本文未将概念性威胁机制表述为已确认漏洞或已测得的攻击效果。}
 \end{document}
